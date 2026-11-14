@@ -101,30 +101,39 @@ export type Database = {
           created_at: string
           exp_date: string
           id: number
+          is_spoiled: boolean
           mfg_date: string
           product_id: number
           qr_url: string | null
           quantity: number
+          spoiled_at: string | null
+          spoiled_qty: number
         }
         Insert: {
           batch_code: string
           created_at?: string
           exp_date: string
           id?: number
+          is_spoiled?: boolean
           mfg_date: string
           product_id: number
           qr_url?: string | null
           quantity?: number
+          spoiled_at?: string | null
+          spoiled_qty?: number
         }
         Update: {
           batch_code?: string
           created_at?: string
           exp_date?: string
           id?: number
+          is_spoiled?: boolean
           mfg_date?: string
           product_id?: number
           qr_url?: string | null
           quantity?: number
+          spoiled_at?: string | null
+          spoiled_qty?: number
         }
         Relationships: [
           {
@@ -383,6 +392,7 @@ export type Database = {
           created_at: string
           customer_id: string
           customer_name: string
+          discount_amount: number
           id: number
           payment_method: string
           payment_status: string
@@ -390,6 +400,7 @@ export type Database = {
           quantity: number
           status: Database["public"]["Enums"]["order_status"]
           type: Database["public"]["Enums"]["order_type"]
+          voucher_code: string | null
         }
         Insert: {
           batch_id?: number | null
@@ -398,6 +409,7 @@ export type Database = {
           created_at?: string
           customer_id: string
           customer_name?: string
+          discount_amount?: number
           id?: number
           payment_method?: string
           payment_status?: string
@@ -405,6 +417,7 @@ export type Database = {
           quantity: number
           status?: Database["public"]["Enums"]["order_status"]
           type?: Database["public"]["Enums"]["order_type"]
+          voucher_code?: string | null
         }
         Update: {
           batch_id?: number | null
@@ -413,6 +426,7 @@ export type Database = {
           created_at?: string
           customer_id?: string
           customer_name?: string
+          discount_amount?: number
           id?: number
           payment_method?: string
           payment_status?: string
@@ -420,6 +434,7 @@ export type Database = {
           quantity?: number
           status?: Database["public"]["Enums"]["order_status"]
           type?: Database["public"]["Enums"]["order_type"]
+          voucher_code?: string | null
         }
         Relationships: [
           {
@@ -607,6 +622,66 @@ export type Database = {
         }
         Relationships: []
       }
+      vouchers: {
+        Row: {
+          code: string
+          created_at: string
+          discount_percentage: number
+          id: number
+          is_active: boolean
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          discount_percentage: number
+          id?: number
+          is_active?: boolean
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          discount_percentage?: number
+          id?: number
+          is_active?: boolean
+        }
+        Relationships: []
+      }
+      wishlist: {
+        Row: {
+          created_at: string
+          id: number
+          product_id: number
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: number
+          product_id: number
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: number
+          product_id?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wishlist_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wishlist_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -666,6 +741,7 @@ export type Database = {
           unread: number
         }[]
       }
+      check_voucher: { Args: { p_code: string }; Returns: Json }
       complete_by_code: { Args: { p_code: string }; Returns: undefined }
       create_batch: {
         Args: {
@@ -695,6 +771,7 @@ export type Database = {
           p_items: Json
           p_payment_method?: string
           p_type?: Database["public"]["Enums"]["order_type"]
+          p_voucher_code?: string
         }
         Returns: string
       }
@@ -707,10 +784,13 @@ export type Database = {
           created_at: string
           exp_date: string
           id: number
+          is_spoiled: boolean
           mfg_date: string
           product_id: number
           qr_url: string | null
           quantity: number
+          spoiled_at: string | null
+          spoiled_qty: number
         }[]
         SetofOptions: {
           from: "*"
@@ -758,6 +838,7 @@ export type Database = {
         }[]
       }
       log_login: { Args: never; Returns: undefined }
+      log_spoiled: { Args: { p_batch_id: number }; Returns: number }
       mark_thread_read: { Args: { p_other: string }; Returns: undefined }
       my_role: { Args: never; Returns: Database["public"]["Enums"]["app_role"] }
       preorder_counts: {
@@ -776,6 +857,10 @@ export type Database = {
       }
       save_product: { Args: { p: Json; p_id: number }; Returns: number }
       save_site: { Args: { p: Json }; Returns: undefined }
+      save_voucher: {
+        Args: { p_code: string; p_percent: number }
+        Returns: number
+      }
       send_message: {
         Args: { p_content: string; p_receiver: string }
         Returns: {
@@ -806,6 +891,10 @@ export type Database = {
           p_role: Database["public"]["Enums"]["app_role"]
           p_user_id: string
         }
+        Returns: undefined
+      }
+      set_voucher_active: {
+        Args: { p_active: boolean; p_id: number }
         Returns: undefined
       }
       sync_expiry: { Args: never; Returns: undefined }

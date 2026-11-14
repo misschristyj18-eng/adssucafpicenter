@@ -3,11 +3,12 @@ import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useCart } from "@/lib/cart";
 import { homePath, useAuth } from "@/lib/auth";
 import { useProducts } from "@/lib/hooks";
+import { useWishlist } from "@/lib/wishlist";
 import type { Product } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import Icon from "@/components/app/Icon";
 import BackButton from "@/components/app/BackButton";
-import ProductCard from "@/components/app/ProductCard";
+import ProductCard, { type Wish } from "@/components/app/ProductCard";
 import ProductModal, { type ShopMode } from "@/components/app/ProductModal";
 import { ProductImg, peso, Empty, Modal, Loading } from "@/components/app/ui";
 
@@ -17,7 +18,11 @@ function CartBody({ onGo }: { onGo: () => void }) {
     <div className="flex h-full flex-col">
       <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-forest"><Icon name="cart" circle size={26} />Your Cart</h3>
       <div className="flex-1 space-y-3 overflow-y-auto">
-        {!items.length && <p className="text-sm text-muted-foreground">Your cart is empty.</p>}
+        {!items.length && (
+          <div className="flex flex-col items-center gap-2 py-8 text-center text-sm text-muted-foreground">
+            <Icon name="cart" circle size={40} />Your cart is empty. Browse our products!
+          </div>
+        )}
         {items.map(({ product, qty }) => (
           <div key={product.id} className="flex items-center gap-2">
             <ProductImg src={product.imageUrl} alt="" className="h-12 w-12 shrink-0 rounded-lg border border-border p-1" />
@@ -60,6 +65,7 @@ export default function PublicShop() {
   const [open, setOpen] = useState<Product | null>(null);
   const [drawer, setDrawer] = useState(false);
   const [prompt, setPrompt] = useState(false);
+  const wishlist = useWishlist();
   const cat = search.category || "All";
   const setCat = (c: string) => nav({ to: "/shop", search: c === "All" ? {} : { category: c } });
 
@@ -74,6 +80,9 @@ export default function PublicShop() {
   const checkout = () => { if (!user) return setPrompt(true); setDrawer(false); nav({ to: "/customer/checkout" }); };
   const cardAction = mode === "msme" ? { label: "Request Bulk Quote", run: (p: Product) => nav({ to: "/msme/bulk", search: { product: p.id } }) } : mode === "other" ? null : { label: "Add to Cart", run: addToCart };
 
+  // Heart: customers save to their wishlist; visitors are asked to log in first
+  const wishFor = (p: Product): Wish | undefined =>
+    mode === "customer" ? { saved: wishlist.has(p.id), toggle: () => void wishlist.toggle(p.id) } : mode === "guest" ? { saved: false, toggle: () => setPrompt(true) } : undefined;
   const cats = useMemo(() => ["All", ...new Set(products.map((p) => p.category))], [products]);
   const shown = products.filter((p) => (cat === "All" || p.category === cat) && p.name.toLowerCase().includes(q.toLowerCase()) && (AVAIL[avail] ?? AVAIL["all"]!)(p)).sort(SORTERS[sort] ?? SORTERS["featured"]);
   const showCart = mode === "customer";
@@ -106,9 +115,9 @@ export default function PublicShop() {
           </div>
           {mode === "msme" && <p className="rounded-lg bg-success-soft p-3 text-sm text-success">Browsing as an MSME partner. Use "Request Bulk Quote" on any product to ask for a price for large quantities.</p>}
           {mode === "other" && <p className="rounded-lg bg-secondary p-3 text-sm text-muted-foreground">You are browsing the shop as {user!.role.replace("_", " ")}. Ordering is for customer accounts.</p>}
-          {isLoading ? <Loading text="Loading products..." /> : !shown.length ? <Empty text="No products match your filters." /> : (
+          {isLoading ? <Loading text="Loading products..." /> : !shown.length ? <Empty icon="search" text="No products match your filters. Try another category or clear the search." /> : (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-              {shown.map((p) => <ProductCard key={p.id} product={p} onView={setOpen} onAction={cardAction?.run} actionLabel={cardAction?.label} secondaryLabel={mode === "guest" || mode === "customer" ? "View / Pre-Order" : "View details"} />)}
+              {shown.map((p) => <ProductCard key={p.id} product={p} onView={setOpen} onAction={cardAction?.run} actionLabel={cardAction?.label} secondaryLabel={mode === "guest" || mode === "customer" ? "View / Pre-Order" : "View details"} wish={wishFor(p)} />)}
             </div>
           )}
         </div>
@@ -121,10 +130,10 @@ export default function PublicShop() {
           <div className="absolute inset-x-0 bottom-0 h-[70vh] rounded-t-2xl bg-card p-4" onClick={(e) => e.stopPropagation()}><CartBody onGo={checkout} /></div>
         </div>
       )}
-      {open && <ProductModal product={open} all={products} mode={mode} onAdd={(p) => { addToCart(p); if (user) closeModal(); }} onLogin={() => setPrompt(true)} onOpen={setOpen} onClose={closeModal} />}
+      {open && <ProductModal product={open} all={products} mode={mode} wish={wishFor(open)} onAdd={(p) => { addToCart(p); if (user) closeModal(); }} onLogin={() => setPrompt(true)} onOpen={setOpen} onClose={closeModal} />}
       {prompt && (
         <Modal title="Please log in" onClose={() => setPrompt(false)}>
-          <p className="mb-4 text-sm text-muted-foreground">You can browse freely, but adding to the cart, checking out, and pre-ordering need a customer account.</p>
+          <p className="mb-4 text-sm text-muted-foreground">You can browse freely, but adding to the cart, saving to a wishlist, checking out, and pre-ordering need a customer account.</p>
           <div className="flex gap-2">
             <Link to="/login" search={{ from: "/shop" }} className="btn-gold flex-1">Login</Link>
             <Link to="/register" search={{ from: "/shop" }} className="btn-green flex-1">Register</Link>

@@ -43,6 +43,13 @@
       "when": 1794630147024,
       "tag": "0005_payments_farmers_preorder_meter",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1794631898113,
+      "tag": "0006_vouchers_spoilage_wishlist_low_stock",
+      "breakpoints": true
     }
   ]
 }

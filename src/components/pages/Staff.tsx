@@ -6,7 +6,9 @@ import { isLow } from "@/lib/analytics";
 import { useProducts } from "@/lib/hooks";
 import type { InquiryStatus, Order, OrderStatus, Product } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { Page, Table, Badge, Empty, Msg, StatusTag, PayTag, peso } from "@/components/app/ui";
+import { fmtDate } from "@/lib/format";
+import { lineTotal } from "@/lib/rules";
+import { Page, Table, Badge, Empty, Msg, StatusTag, PayTag, Loading, peso } from "@/components/app/ui";
 import Icon from "@/components/app/Icon";
 import SalesDashboard from "@/components/app/SalesDashboard";
 import OrderDetailModal, { FLOW } from "@/components/app/OrderDetailModal";
@@ -17,7 +19,7 @@ const useOrders = () => useQuery({ queryKey: ["orders", "all"], queryFn: getAllO
 const useInquiries = () => useQuery({ queryKey: ["inquiries", "all"], queryFn: getAllInquiries });
 
 export function ManageOrders() {
-  const { data: orders = [], refetch } = useOrders();
+  const { data: orders = [], refetch, isLoading } = useOrders();
   const qc = useQueryClient();
   const search = useSearch({ strict: false }) as { status?: string; code?: string };
   const nav = useNavigate();
@@ -37,7 +39,7 @@ export function ManageOrders() {
         {codeParam && <button className="pill-active" onClick={() => nav({ to: "/staff/orders", search: {} })}>Code {codeParam} ✕</button>}
       </div>
       <Msg text={err} error />
-      {!shown.length ? <Empty text="No orders match this filter." /> : (
+      {isLoading ? <Loading text="Loading orders..." /> : !shown.length ? <Empty icon="clipboard" text="No orders match this filter." /> : (
         <Table head={["Code", "Customer", "Product", "Qty", "Type", "Payment", "Status"]}>
           {shown.map((o) => (
             <tr key={o.id} className="cursor-pointer transition hover:bg-muted" onClick={() => setOpen(o.code)}>
@@ -53,7 +55,7 @@ export function ManageOrders() {
 }
 
 export function InquiryDesk() {
-  const { data: list = [], refetch } = useInquiries();
+  const { data: list = [], refetch, isLoading } = useInquiries();
   const [openId, setOpenId] = useState<number | null>(null);
   const [err, setErr] = useState("");
   const setStatus = async (id: number, status: InquiryStatus) => { try { await updateInquiryStatus(id, status); refetch(); } catch (x) { setErr(errMsg(x)); } };
@@ -61,13 +63,13 @@ export function InquiryDesk() {
   return (
     <Page icon="mail" title="Inquiry Desk" subtitle="Tap an inquiry to read it in full. Inquiries and bulk quote requests from MSMEs. Set the status once you reply.">
       <Msg text={err} error />
-      {!list.length ? <Empty /> : (
+      {isLoading ? <Loading text="Loading inquiries..." /> : !list.length ? <Empty icon="mail" text="No inquiries yet. MSME partner messages will appear here." /> : (
         <Table head={["Business", "Contact", "Request", "Date", "Status"]}>
           {list.map((i) => (
             <tr key={i.id} className="cursor-pointer transition hover:bg-muted" onClick={() => setOpenId(i.id)}>
               <td className="td font-medium">{i.msmeName}</td><td className="td">{i.email}</td>
-              <td className="td max-w-xs text-xs">{i.type === "BULK_ORDER" ? <><span className="mr-1 rounded bg-warning-soft px-1.5 py-0.5 text-[10px] font-medium text-warning">BULK</span>{i.quantity} packs of {i.productName}{i.neededBy ? `, needed by ${new Date(i.neededBy).toLocaleDateString()}` : ""}</> : <span className="line-clamp-2">{i.message}</span>}</td>
-              <td className="td">{new Date(i.createdAt).toLocaleDateString()}</td>
+              <td className="td max-w-xs text-xs">{i.type === "BULK_ORDER" ? <><span className="mr-1 rounded bg-warning-soft px-1.5 py-0.5 text-[10px] font-medium text-warning">BULK</span>{i.quantity} packs of {i.productName}{i.neededBy ? `, needed by ${fmtDate(i.neededBy)}` : ""}</> : <span className="line-clamp-2">{i.message}</span>}</td>
+              <td className="td whitespace-nowrap">{fmtDate(i.createdAt)}</td>
               <td className="td" onClick={(e) => e.stopPropagation()}><select className="input w-auto! py-1!" value={i.status} onChange={(e) => setStatus(i.id, e.target.value as InquiryStatus)} aria-label={`Status of inquiry from ${i.msmeName}`}>{INQ_STATUS.map((s) => <option key={s}>{s}</option>)}</select></td>
             </tr>
           ))}
@@ -79,7 +81,7 @@ export function InquiryDesk() {
 }
 
 export function StaffDashboard() {
-  const { data: inq = [] } = useInquiries();
+  const { data: inq = [], isLoading } = useInquiries();
   return (
     <Page icon="dashboard" title="Business Center Dashboard" subtitle="Live sales, inventory, and order activity. Tap a card to open details.">
       <nav aria-label="Quick actions" className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -90,7 +92,7 @@ export function StaffDashboard() {
       <SalesDashboard />
       <div>
         <div className="mb-2 flex items-center justify-between"><h3 className="text-sm font-semibold text-forest">Latest inquiries</h3><Link to="/staff/inquiries" className="text-xs text-forest underline">Open Inquiry Desk</Link></div>
-        {!inq.length ? <Empty text="No inquiries yet." /> : (
+        {isLoading ? <Loading text="Loading inquiries..." /> : !inq.length ? <Empty icon="mail" text="No inquiries yet." /> : (
           <Table head={["Business", "Request", "Status"]}>
             {inq.slice(0, 4).map((i) => <tr key={i.id}><td className="td font-medium">{i.msmeName}</td><td className="td max-w-xs truncate text-xs">{i.type === "BULK_ORDER" ? `Bulk: ${i.quantity} x ${i.productName}` : i.message}</td><td className="td"><Badge value={i.status} /></td></tr>)}
           </Table>
@@ -102,7 +104,7 @@ export function StaffDashboard() {
 
 // Verify Pickup: choose an order from the list (or dropdown), review it, then press Release Order.
 export function VerifyPickup() {
-  const { data: all = [], refetch } = useOrders();
+  const { data: all = [], refetch, isLoading } = useOrders();
   const qc = useQueryClient();
   const orders = all.filter((o) => ["PENDING", "READY"].includes(o.status));
   const [q, setQ] = useState("");
@@ -112,7 +114,7 @@ export function VerifyPickup() {
   type Group = { code: string; customer: string; items: Order[]; total: number; status: OrderStatus; paid: boolean; method: string };
   const groups = Object.values(orders.reduce<Record<string, Group>>((m, o) => {
     const g = (m[o.code] ||= { code: o.code, customer: o.customer?.name || o.customerName, items: [], total: 0, status: o.status, paid: o.paymentStatus === "Paid", method: o.paymentMethod });
-    g.items.push(o); g.total += o.product.price * o.quantity; if (o.status === "PENDING") g.status = "PENDING";
+    g.items.push(o); g.total += lineTotal(o); if (o.status === "PENDING") g.status = "PENDING";
     return m;
   }, {}));
   const term = q.trim().toLowerCase();
@@ -138,7 +140,7 @@ export function VerifyPickup() {
       <div className="grid w-full min-w-0 grid-cols-1 gap-4 lg:grid-cols-5">
         <div className="flex min-w-0 flex-col gap-2 overflow-hidden lg:col-span-3">
           <h3 className="text-sm font-semibold text-forest">Waiting for pickup ({shown.length})</h3>
-          {!shown.length ? <Empty text={groups.length ? "No orders match your filter." : "No pending or ready orders right now."} /> : (
+          {isLoading ? <Loading text="Loading orders..." /> : !shown.length ? <Empty icon="check" text={groups.length ? "No orders match your filter." : "No pending or ready orders right now."} /> : (
             <div className="flex max-h-[28rem] min-w-0 flex-col gap-2 overflow-y-auto overflow-x-hidden pr-1">
               {shown.map((g) => (
                 <button key={g.code} type="button" onClick={() => setSelected(g.code)} className={cn("flex w-full min-w-0 items-center justify-between gap-3 rounded-xl border-2 bg-card p-3 text-left transition", g.code === selected ? "border-forest bg-success-soft" : "border-border hover:border-input")}>
@@ -177,7 +179,7 @@ const blank = { name: "", price: "", category: "", shelfLifeDays: "90", imageUrl
 type Form = typeof blank;
 
 export function ManageProducts() {
-  const { data: products = [], refetch } = useProducts();
+  const { data: products = [], refetch, isLoading } = useProducts();
   const search = useSearch({ strict: false }) as { filter?: string };
   const nav = useNavigate();
   const lowOnly = search.filter === "low";
@@ -238,7 +240,7 @@ export function ManageProducts() {
         <button className={!lowOnly ? "pill-active" : "pill"} onClick={() => nav({ to: "/staff/products", search: {} })}>All products</button>
         <button className={lowOnly ? "pill-active" : "pill"} onClick={() => nav({ to: "/staff/products", search: { filter: "low" } })}>Low stock</button>
       </div>
-      {!shown.length ? <Empty text="No products match this filter." /> : (
+      {isLoading ? <Loading text="Loading products..." /> : !shown.length ? <Empty icon="box" text="No products match this filter." /> : (
         <Table head={["Product", "Category", "Price", "Stock", "Status", "Steps", ""]}>
           {shown.map((p) => (
             <tr key={p.id} className={isLow(p) ? "bg-warning-soft/60" : ""}>

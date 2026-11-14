@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Profile, Role } from "./types";
 
@@ -29,6 +30,7 @@ async function loadProfile(userId: string): Promise<Profile | null> {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
+  const queryClient = useQueryClient();
 
   const refresh = useCallback(async () => {
     const { data } = await supabase.auth.getUser();
@@ -74,9 +76,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return p;
   };
 
+  // Logout: end the session, remove the saved sign-in token from this browser, forget cached data
   const logout = async () => {
-    await supabase.auth.signOut();
+    const { error } = await supabase.auth.signOut().catch((e) => ({ error: e }));
+    if (error) await supabase.auth.signOut({ scope: "local" }).catch(() => undefined);
+    try {
+      Object.keys(localStorage).filter((k) => k.startsWith("sb-") && k.endsWith("-auth-token")).forEach((k) => localStorage.removeItem(k));
+    } catch { /* storage blocked */ }
     setUser(null);
+    queryClient.clear();
   };
 
   return <Ctx.Provider value={{ user, loading, login, register, logout, refresh }}>{children}</Ctx.Provider>;

@@ -16,3 +16,19 @@
 - [x] Meet the Farmers section on product details
 - [x] Dashboard line chart (7 days) + top 3 bar chart
 - [x] Order history: Download Receipt (print) + Order Again
+
+## Enterprise update (Nov 14 2026)
+- [ ] DB: vouchers, order voucher code + discount, batch spoiled flag, wishlist
+- [ ] Navbar: "ADSSU CAFPI" never truncated on phones
+- [ ] Receipt: separated Qty / Price / Amount columns
+- [ ] Prod dashboard: Download Report (CSV) of batches + stock
+- [ ] Prod dashboard: Demand Forecast from pending pre-orders
+- [ ] Batches & QR: "Log as Spoiled" for near/expired batches; spoiled packs this month stat
+- [ ] Admin: Activity Logs tab
+- [ ] Low stock (<10) notifies Staff + Admin
+- [ ] Manage Vouchers page (Admin + Staff): create code, toggle active
+- [ ] Customer dashboard: progress bar for active orders
+- [ ] Reviews: only picked-up products, 1-5 stars, average on product details
+- [ ] Checkout: Promo Code input applies discount
+- [ ] Wishlist: heart on Shop + Product details; My Wishlist page with Move to Cart
+- [ ] Polish: tables scroll on phones, image fallback, cart saved on refresh, loading spinners, empty states, date-fns dates, logout, GCash flow ends on success page

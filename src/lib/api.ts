@@ -1,7 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import type {
   Activity, AlertConfig, Announcement, AppUser, Batch, ChatContact, ChatMessage, Idea, Impact, Inquiry, Notification,
-  Order, OrderStatus, OrderType, PaymentMethod, Product, Review, Role, SiteSettings, InquiryStatus, JourneyStep,
+  Order, OrderStatus, OrderType, PaymentMethod, Product, Review, Role, SiteSettings, InquiryStatus, JourneyStep, Voucher,
 } from "./types";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -30,10 +30,11 @@ const rpc = <T = any>(fn: string, args?: Row) => run<T>((supabase.rpc as any)(fn
 const mapStep = (s: Row): JourneyStep => ({ id: s.id, productId: s.product_id, stepNumber: s.step_number, title: s.title, description: s.description });
 export const mapBatch = (b: Row): Batch => ({
   id: b.id, productId: b.product_id, batchCode: b.batch_code, mfgDate: b.mfg_date, expDate: b.exp_date, qrUrl: b.qr_url, quantity: b.quantity,
+  isSpoiled: !!b.is_spoiled, spoiledAt: b.spoiled_at ?? null, spoiledQty: b.spoiled_qty ?? 0,
   product: b.product ? mapProduct(b.product) : undefined,
 });
 export function mapProduct(p: Row, popularity = 0, preorders = 0): Product {
-  const batches = ((p.batches || []) as Row[]).map(mapBatch).sort((a, b) => +new Date(b.expDate) - +new Date(a.expDate)).slice(0, 1);
+  const batches = ((p.batches || []) as Row[]).map(mapBatch).filter((b) => !b.isSpoiled).sort((a, b) => +new Date(b.expDate) - +new Date(a.expDate)).slice(0, 1);
   return {
     id: p.id, name: p.name, description: p.description ?? "", price: Number(p.price), shelfLifeDays: p.shelf_life_days, imageUrl: p.image_url,
     category: p.category, status: p.status, stock: p.stock, sourceMaterial: p.source_material, sourceLocation: p.source_location,
@@ -47,6 +48,7 @@ const mapOrder = (o: Row): Order => ({
   id: o.id, customerId: o.customer_id, customerName: o.customer_name, productId: o.product_id, quantity: o.quantity, code: o.code,
   type: o.type, status: o.status, batchId: o.batch_id, createdAt: o.created_at, completedAt: o.completed_at,
   paymentMethod: o.payment_method === "GCash" ? "GCash" : "Cash", paymentStatus: o.payment_status === "Paid" ? "Paid" : "Pending",
+  voucherCode: o.voucher_code ?? null, discountAmount: Number(o.discount_amount ?? 0),
   product: mapProduct(o.product || {}), batch: o.batch ? { batchCode: o.batch.batch_code } : null,
   customer: o.customer ? { name: o.customer.name, email: o.customer.email } : o.customer_name ? { name: o.customer_name, email: "" } : null,
 });
@@ -87,6 +89,8 @@ export async function getBatchByCode(code: string): Promise<Batch> {
 }
 export const createBatch = (productId: number, mfgDate: string, quantity: number) =>
   rpc<string>("create_batch", { p_product_id: productId, p_mfg_date: mfgDate, p_quantity: quantity });
+// Remove a near-expiry or expired batch from stock. Returns the packs removed.
+export const logSpoiled = (batchId: number) => rpc<number>("log_spoiled", { p_batch_id: batchId });
 export async function getExpiring(): Promise<Batch[]> {
   const rows = await rpc<Row[]>("expiring_batches");
   if (!rows?.length) return [];
@@ -111,8 +115,8 @@ export async function getAllOrders(): Promise<Order[]> {
 export async function getPreOrders(): Promise<Order[]> {
   return (await run<Row[]>(supabase.from("orders").select("*, product:products(*)").eq("type", "PRE_ORDER").order("created_at", { ascending: false }))).map(mapOrder);
 }
-export const createOrder = (items: { productId: number; quantity: number }[], type: OrderType, paymentMethod: PaymentMethod = "Cash") =>
-  rpc<string>("create_order", { p_items: items, p_type: type, p_payment_method: paymentMethod });
+export const createOrder = (items: { productId: number; quantity: number }[], type: OrderType, paymentMethod: PaymentMethod = "Cash", voucherCode: string | null = null) =>
+  rpc<string>("create_order", { p_items: items, p_type: type, p_payment_method: paymentMethod, p_voucher_code: voucherCode });
 export const cancelOrder = (id: number) => rpc("cancel_order", { p_order_id: id });
 export const updateOrderStatus = (id: number, status: OrderStatus) => rpc("update_order_status", { p_order_id: id, p_status: status });
 export const completeByCode = (code: string) => rpc("complete_by_code", { p_code: code });
@@ -169,7 +173,7 @@ export const getImpact = () => rpc<Impact>("get_impact");
 /* ---------- Reviews ---------- */
 export async function getReviews(productId: number): Promise<Review[]> {
   const rows = await run<Row[]>(supabase.from("reviews").select("*").eq("product_id", productId).order("created_at", { ascending: false }));
-  return rows.map((r) => ({ id: r.id, productId: r.product_id, rating: r.rating, comment: r.comment, reviewerName: r.reviewer_name, createdAt: r.created_at }));
+  return rows.map((r) => ({ id: r.id, productId: r.product_id, userId: r.user_id, rating: r.rating, comment: r.comment, reviewerName: r.reviewer_name, createdAt: r.created_at }));
 }
 export async function getMyReviews(userId: string) {
   const rows = await run<Row[]>(supabase.from("reviews").select("product_id, rating, comment").eq("user_id", userId));
@@ -226,3 +230,23 @@ export async function getUnreadMessages(me: string): Promise<number> {
   if (error) throw new Error(friendly(error));
   return count || 0;
 }
+
+/* ---------- Promo codes (vouchers) ---------- */
+export async function getVouchers(): Promise<Voucher[]> {
+  const rows = await run<Row[]>(supabase.from("vouchers").select("*").order("created_at", { ascending: false }));
+  return rows.map((v) => ({ id: v.id, code: v.code, discountPercentage: v.discount_percentage, isActive: v.is_active, createdAt: v.created_at }));
+}
+export const saveVoucher = (code: string, percent: number) => rpc<number>("save_voucher", { p_code: code, p_percent: percent });
+export const setVoucherActive = (id: number, active: boolean) => rpc("set_voucher_active", { p_id: id, p_active: active });
+export const checkVoucher = (code: string) => rpc<{ code: string; percent: number }>("check_voucher", { p_code: code });
+
+/* ---------- Wishlist ---------- */
+export async function getWishlistIds(userId: string): Promise<number[]> {
+  return (await run<Row[]>(supabase.from("wishlist").select("product_id").eq("user_id", userId))).map((w) => w.product_id as number);
+}
+export async function addToWishlist(userId: string, productId: number) {
+  const { error } = await supabase.from("wishlist").insert({ user_id: userId, product_id: productId });
+  if (error && error.code !== "23505") throw new Error(friendly(error)); // already saved is fine
+}
+export const removeFromWishlist = (userId: string, productId: number) =>
+  run(supabase.from("wishlist").delete().eq("user_id", userId).eq("product_id", productId));

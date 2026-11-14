@@ -15,11 +15,11 @@ const MSGS = L("/messages", "Messages", "message", false, { badge: true }); // i
 
 // MY WORKSPACE: what each role manages. Staff and Production do not overlap.
 export const WORKSPACE: Record<Role, Item[]> = {
-  CUSTOMER: [L("/customer", "Dashboard", "dashboard", true), L("/customer/orders", "My Orders", "clipboard"), L("/customer/history", "Order History", "receipt"), L("/customer/checkout", "Cart / Checkout", "cart"), L("/customer/preorder", "Pre-Order", "clock"), L("/customer/alerts", "Expiry Alerts", "alert")],
+  CUSTOMER: [L("/customer", "Dashboard", "dashboard", true), L("/customer/orders", "My Orders", "clipboard"), L("/customer/history", "Order History", "receipt"), L("/customer/checkout", "Cart / Checkout", "cart"), L("/customer/wishlist", "My Wishlist", "heart"), L("/customer/preorder", "Pre-Order", "clock"), L("/customer/alerts", "Expiry Alerts", "alert")],
   MSME: [L("/msme", "My Inquiries", "mail", true), L("/msme/inquiry", "Submit Inquiry", "edit"), L("/msme/bulk", "Request Bulk Order", "truck"), MSGS],
-  STAFF: [L("/staff", "Dashboard", "dashboard", true), L("/staff/products", "Manage Products", "box"), L("/staff/orders", "Orders", "cart"), L("/staff/pickup", "Verify Pickup", "check"), L("/staff/inquiries", "Inquiry Desk", "mail"), MSGS, L("/staff/reports", "Sales Report", "chart"), L("/staff/content", "Site Content", "report")],
+  STAFF: [L("/staff", "Dashboard", "dashboard", true), L("/staff/products", "Manage Products", "box"), L("/staff/orders", "Orders", "cart"), L("/staff/pickup", "Verify Pickup", "check"), L("/staff/inquiries", "Inquiry Desk", "mail"), MSGS, L("/staff/vouchers", "Manage Vouchers", "tag"), L("/staff/reports", "Sales Report", "chart"), L("/staff/content", "Site Content", "report")],
   PROD_STAFF: [L("/prod", "Dashboard", "dashboard", true), L("/prod/planner", "Pre-Order Planner", "clipboard"), L("/prod/qr", "Batches & QR", "qr"), L("/prod/inventory", "Inventory / Stock", "stock"), L("/prod/alerts", "Expiry Alerts", "alert"), MSGS],
-  ADMIN: [L("/admin", "Dashboard", "dashboard", true), L("/admin/users", "Users & Settings", "people"), L("/admin/activity", "Activity History", "activity"), L("/admin/reports", "Sales Report", "chart"), MSGS,
+  ADMIN: [L("/admin", "Dashboard", "dashboard", true), L("/admin/users", "Users & Settings", "people"), L("/admin/activity", "Activity Logs", "activity"), L("/staff/vouchers", "Manage Vouchers", "tag"), L("/admin/reports", "Sales Report", "chart"), MSGS,
     S("Business Center"), L("/staff/products", "Manage Products", "box"), L("/staff/orders", "Orders", "cart"), L("/staff/pickup", "Verify Pickup", "check"), L("/staff/inquiries", "Inquiry Desk", "mail"), L("/staff/content", "Site Content", "report"),
     S("Production"), L("/prod/planner", "Pre-Order Planner", "clipboard"), L("/prod/qr", "Batches & QR", "qr"), L("/prod/inventory", "Inventory / Stock", "stock")],
 };
@@ -66,7 +66,7 @@ export default function Sidebar({ open, onClose }: { open: boolean; onClose: () 
               )}
             </div>
           ))}
-          {user && <button onClick={async () => { await logout(); onClose(); nav({ to: "/" }); }} className="mt-2 flex w-full items-center gap-3 rounded-xl px-4 py-2.5 text-sm text-on-brand/90 transition-all duration-200 hover:bg-on-brand/10 active:scale-95"><Icon name="logout" size={18} />Logout</button>}
+          {user && <button onClick={async () => { await logout(); onClose(); nav({ to: "/login", replace: true }); }} className="mt-2 flex w-full items-center gap-3 rounded-xl px-4 py-2.5 text-sm text-on-brand/90 transition-all duration-200 hover:bg-on-brand/10 active:scale-95"><Icon name="logout" size={18} />Logout</button>}
         </nav>
       </aside>
     </>

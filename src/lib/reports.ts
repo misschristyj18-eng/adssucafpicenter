@@ -1,5 +1,7 @@
 import type { Analytics, Range } from "./analytics";
-import type { Product } from "./types";
+import type { Batch, Product } from "./types";
+import { fmtDate } from "./format";
+import { isLow } from "./rules";
 
 // Report files are built in the browser (PDF and Excel), same content as the original server reports.
 const peso = (n: number) => `PHP ${Number(n).toFixed(2)}`;
@@ -78,4 +80,30 @@ export async function catalogPdf(products: Product[]) {
     y += 10;
   }
   save(doc.output("blob"), "cafpi-product-catalog.pdf");
+}
+
+// CSV text: values with commas, quotes or line breaks are quoted
+export const toCsv = (rows: (string | number)[][]) =>
+  rows.map((r) => r.map((v) => { const t = String(v ?? ""); return /[",\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; }).join(",")).join("\r\n");
+
+// Production report: every batch with its state, then current stock per product
+export function productionCsv(batches: Batch[], products: Product[], warnDays: number, now = Date.now()) {
+  const state = (b: Batch) => {
+    if (b.isSpoiled) return "Spoiled";
+    const t = new Date(b.expDate).getTime();
+    return t < now ? "Expired" : t <= now + warnDays * 864e5 ? "Near expiry" : "Fresh";
+  };
+  const rows: (string | number)[][] = [
+    ["ADSSU CAFPI Production Report", `Generated ${fmtDate(now)}`],
+    [],
+    ["BATCHES"],
+    ["Batch code", "Product", "Packs produced", "Manufactured", "Best before", "Status", "Packs spoiled"],
+    ...batches.map((b) => [b.batchCode, b.product?.name || `Product #${b.productId}`, b.quantity, fmtDate(b.mfgDate), fmtDate(b.expDate), state(b), b.isSpoiled ? b.spoiledQty : 0]),
+    [],
+    ["CURRENT STOCK"],
+    ["Product", "Category", "Status", "Stock (packs)", "Low stock"],
+    ...[...products].sort((a, b) => a.name.localeCompare(b.name)).map((p) => [p.name, p.category, p.status.replace("_", " "), p.stock, isLow(p) ? "Yes" : "No"]),
+  ];
+  // BOM so Excel opens the file as UTF-8
+  save(new Blob(["\uFEFF" + toCsv(rows)], { type: "text/csv;charset=utf-8" }), `cafpi-production-report-${new Date(now).toISOString().slice(0, 10)}.csv`);
 }

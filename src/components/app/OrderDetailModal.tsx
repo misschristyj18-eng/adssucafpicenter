@@ -2,6 +2,8 @@ import { useState } from "react";
 import { cancelOrder, errMsg, updateOrderStatus } from "@/lib/api";
 import type { Order, OrderStatus } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { fmtDateTime } from "@/lib/format";
+import { lineTotal } from "@/lib/rules";
 import { Modal, Badge, ProductImg, Msg, PayTag, peso } from "./ui";
 
 export const FLOW: OrderStatus[] = ["PENDING", "PROCESSING", "READY", "COMPLETED"];
@@ -12,7 +14,8 @@ export default function OrderDetailModal({ orders, mode = "customer", onClose, o
   const [msg, setMsg] = useState({ text: "", error: false });
   if (!orders?.length) return null;
   const first = orders[0]!;
-  const total = orders.reduce((s, o) => s + o.product.price * o.quantity, 0);
+  const total = orders.reduce((s, o) => s + lineTotal(o), 0);
+  const discount = orders.reduce((s, o) => s + o.discountAmount, 0);
   const stage = Math.min(...orders.map((o) => FLOW.indexOf(o.status)));
   const batches = [...new Set(orders.map((o) => o.batch?.batchCode).filter(Boolean))];
 
@@ -32,7 +35,7 @@ export default function OrderDetailModal({ orders, mode = "customer", onClose, o
           <div className="grid grid-cols-4 gap-1.5">{FLOW.map((s, i) => <div key={s}><div className={cn("h-2 rounded-full", i <= stage ? "bg-forest" : "bg-border")} /><p className="mt-1 text-center text-[10px] text-muted-foreground">{s[0] + s.slice(1).toLowerCase()}</p></div>)}</div>
         </div>
         <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
-          <div><dt className="text-xs text-muted-foreground">Placed</dt><dd>{new Date(first.createdAt).toLocaleString()}</dd></div>
+          <div><dt className="text-xs text-muted-foreground">Placed</dt><dd>{fmtDateTime(first.createdAt)}</dd></div>
           <div><dt className="text-xs text-muted-foreground">Type</dt><dd>{[...new Set(orders.map((o) => o.type.replace("_", "-")))].join(", ")}</dd></div>
           <div className="col-span-2"><dt className="text-xs text-muted-foreground">Payment</dt><dd><PayTag method={first.paymentMethod} status={first.paymentStatus} /></dd></div>
           {mode === "staff" && first.customer && <div className="col-span-2"><dt className="text-xs text-muted-foreground">Customer</dt><dd>{first.customer.name}{first.customer.email && <span className="text-muted-foreground"> · {first.customer.email}</span>}</dd></div>}
@@ -55,6 +58,7 @@ export default function OrderDetailModal({ orders, mode = "customer", onClose, o
             </div>
           ))}
         </div>
+        {discount > 0 && <p className="flex justify-between text-sm text-success"><span>Promo {first.voucherCode}</span><span>-{peso(discount)}</span></p>}
         <p className="flex justify-between text-base font-semibold"><span>Total</span><span className="text-forest">{peso(total)}</span></p>
         <Msg {...msg} />
         {mode === "customer" && orders.every((o) => o.status === "PENDING") && <button className="btn-ghost w-full text-destructive!" onClick={cancel}>Cancel order</button>}

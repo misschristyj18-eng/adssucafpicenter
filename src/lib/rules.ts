@@ -1,4 +1,4 @@
-import type { Order, Product, Role } from "./types";
+import type { Batch, Order, OrderStatus, Product, Role } from "./types";
 
 // Who may open a protected page: ADMIN may open everything, others only pages listed for their role.
 export const canAccess = (role: Role | null | undefined, allowed: Role[]) => !!role && (role === "ADMIN" || allowed.includes(role));
@@ -24,3 +24,41 @@ export function reorderItems(orders: Pick<Order, "productId" | "quantity" | "pro
   });
   return { items, skipped };
 }
+
+// Low stock: a market-ready product with fewer than 10 packs
+export const LOW_STOCK_LIMIT = 10;
+export const isLow = (p: Pick<Product, "status" | "stock">) => p.status === "MARKET_READY" && p.stock < LOW_STOCK_LIMIT;
+
+// Promo code discount, rounded to the centavo per item (the same way the database saves it)
+const cents = (n: number) => Math.round(n * 100) / 100;
+export function discountFor(items: { price: number; qty: number }[], percent: number) {
+  const pct = Math.min(100, Math.max(0, Math.round(percent || 0)));
+  return cents(items.reduce((s, i) => s + cents((i.price * i.qty * pct) / 100), 0));
+}
+// What one order line costs after its promo discount
+export const lineTotal = (o: Pick<Order, "quantity" | "discountAmount"> & { product: Pick<Product, "price"> }) =>
+  cents(o.product.price * o.quantity - (o.discountAmount || 0));
+
+// Demand forecast: open pre-orders that are not yet covered by a batch, per product (largest first)
+export function demandForecast(preorders: Pick<Order, "status" | "batchId" | "quantity" | "productId" | "product">[]) {
+  const need: Record<number, { name: string; packs: number }> = {};
+  preorders.filter((o) => o.status !== "COMPLETED" && !o.batchId).forEach((o) => {
+    (need[o.productId] ||= { name: o.product.name, packs: 0 }).packs += o.quantity;
+  });
+  return Object.values(need).sort((a, b) => b.packs - a.packs);
+}
+
+// Spoilage: a batch can be logged as spoiled once it is within the warning window or already expired
+export const canLogSpoiled = (b: Pick<Batch, "expDate" | "isSpoiled">, warnDays: number, now = Date.now()) =>
+  !b.isSpoiled && new Date(b.expDate).getTime() <= now + Math.max(0, warnDays) * 864e5;
+
+// Packs logged as spoiled during the current month (Philippine time)
+const phMonth = (d: string | number) => new Date(new Date(d).getTime() + 8 * 3600e3).toISOString().slice(0, 7);
+export const spoiledThisMonth = (batches: Pick<Batch, "isSpoiled" | "spoiledAt" | "spoiledQty">[], now = Date.now()) =>
+  batches.filter((b) => b.isSpoiled && b.spoiledAt && phMonth(b.spoiledAt) === phMonth(now)).reduce((s, b) => s + b.spoiledQty, 0);
+
+// Order tracking bar for active orders: Pending -> Processing -> Ready for Pickup
+export const TRACK_STEPS: { status: OrderStatus; label: string }[] = [
+  { status: "PENDING", label: "Pending" }, { status: "PROCESSING", label: "Processing" }, { status: "READY", label: "Ready for Pickup" },
+];
+export const trackStep = (status: OrderStatus) => (status === "COMPLETED" ? TRACK_STEPS.length - 1 : Math.max(0, TRACK_STEPS.findIndex((s) => s.status === status)));

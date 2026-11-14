@@ -1,4 +1,6 @@
 import type { Order, Product } from "./types";
+import { isLow, lineTotal } from "./rules";
+export { isLow };
 
 // Philippine time (UTC+8) so days, weeks and months match local dates
 const PH = 8 * 3600e3;
@@ -12,11 +14,9 @@ export const weekKey = (d: string | number | Date) => {
   return x.toISOString().slice(0, 10);
 };
 
-export const LOW_STOCK = 10;
-export const isLow = (p: Pick<Product, "status" | "stock">) => p.status === "MARKET_READY" && p.stock <= LOW_STOCK;
 
 export interface Bucket { label: string; sales: number; orders: number }
-const amount = (o: Order) => o.quantity * o.product.price;
+const amount = (o: Order) => lineTotal(o); // after promo discount
 const when = (o: Order) => o.completedAt || o.createdAt;
 
 function buckets(orders: Order[], keyFn: (d: string) => string, keys: string[]): Bucket[] {

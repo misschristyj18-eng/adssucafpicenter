@@ -35,7 +35,7 @@ export default function Navbar({ onMenu }: { onMenu?: () => void }) {
   const links: NavItem[] = user
     ? [{ to: home, label: "Dashboard", icon: "dashboard", end: true }, { to: "/shop", label: "Shop", icon: "shop", cats: true }, { to: "/trace", label: "Trace a Batch", icon: "qr" }]
     : PUBLIC_LINKS;
-  const doLogout = async () => { await logout(); setDrawer(false); nav({ to: "/" }); };
+  const doLogout = async () => { await logout(); setDrawer(false); nav({ to: "/login", replace: true }); };
   const base = "flex items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-sm transition";
 
   const NavL = ({ l, className, onClick }: { l: NavItem; className: string; onClick?: () => void }) =>
@@ -50,12 +50,12 @@ export default function Navbar({ onMenu }: { onMenu?: () => void }) {
   return (
     <>
       <header className="sticky top-0 z-30 border-b border-on-brand/10 bg-forest text-on-brand">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-2 md:px-8">
-          <div className="flex min-w-0 items-center gap-2">
-            <button className={cn("rounded-lg p-1.5 hover:bg-on-brand/10", onMenu ? "md:hidden" : "xl:hidden")} onClick={onMenu || (() => setDrawer(true))} aria-label="Open menu"><Icon name="menu" size={22} /></button>
-            <Link to={home as "/"} className="flex min-w-0 items-center gap-2 overflow-hidden" aria-label="ADSSU CAFPI Business Center home">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2 sm:px-4 md:px-8">
+          <div className="flex min-w-0 items-center gap-1 sm:gap-2">
+            <button className={cn("shrink-0 rounded-lg p-1.5 hover:bg-on-brand/10", onMenu ? "md:hidden" : "xl:hidden")} onClick={onMenu || (() => setDrawer(true))} aria-label="Open menu"><Icon name="menu" size={22} /></button>
+            <Link to={home as "/"} className="flex shrink-0 items-center gap-2" aria-label="ADSSU CAFPI Business Center home">
               <BrandLogo className="shrink-0" />
-              <span className="truncate whitespace-nowrap text-sm font-bold leading-tight md:hidden">ADSSU CAFPI</span>
+              <span className="shrink-0 whitespace-nowrap text-sm font-bold leading-tight md:hidden">ADSSU CAFPI</span>
               <span className="hidden whitespace-nowrap text-sm font-semibold leading-tight md:block">ADSSU CAFPI Business Center</span>
             </Link>
           </div>
@@ -64,17 +64,17 @@ export default function Navbar({ onMenu }: { onMenu?: () => void }) {
               {links.map((l) => <NavL key={l.label} l={l} className={base} />)}
             </nav>
           )}
-          <div className="flex shrink-0 items-center gap-2 text-xs">
+          <div className="flex shrink-0 items-center gap-1.5 text-xs sm:gap-2">
             {user ? (
               <>
                 <NotificationBell />
                 <span className="hidden max-w-[9rem] truncate 2xl:inline">{user.name}</span>
-                <button className="btn-gold px-3 py-1.5" onClick={doLogout}><Icon name="logout" size={14} /><span className="hidden sm:inline">Logout</span></button>
+                <button className="btn-gold px-2.5 py-1.5 sm:px-3" onClick={doLogout} aria-label="Logout"><Icon name="logout" size={14} /><span className="hidden sm:inline">Logout</span></button>
               </>
             ) : (
               <>
-                <Link to="/login" className="btn-gold px-3 py-1.5">Login</Link>
-                <Link to="/register" className="btn-on-brand px-3 py-1.5">Register</Link>
+                <Link to="/login" className="btn-gold px-2.5 py-1.5 sm:px-3">Login</Link>
+                <Link to="/register" className="btn-on-brand px-2.5 py-1.5 sm:px-3">Register</Link>
               </>
             )}
           </div>

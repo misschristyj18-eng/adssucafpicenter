@@ -33,6 +33,7 @@ import { Route as AppCustomerCheckoutRouteImport } from './routes/_app.customer.
 import { Route as AppCustomerHistoryRouteImport } from './routes/_app.customer.history'
 import { Route as AppCustomerOrdersRouteImport } from './routes/_app.customer.orders'
 import { Route as AppCustomerPreorderRouteImport } from './routes/_app.customer.preorder'
+import { Route as AppCustomerWishlistRouteImport } from './routes/_app.customer.wishlist'
 import { Route as AppMsmeIndexRouteImport } from './routes/_app.msme.index'
 import { Route as AppMsmeBulkRouteImport } from './routes/_app.msme.bulk'
 import { Route as AppMsmeInquiryRouteImport } from './routes/_app.msme.inquiry'
@@ -48,7 +49,9 @@ import { Route as AppStaffOrdersRouteImport } from './routes/_app.staff.orders'
 import { Route as AppStaffPickupRouteImport } from './routes/_app.staff.pickup'
 import { Route as AppStaffProductsRouteImport } from './routes/_app.staff.products'
 import { Route as AppStaffReportsRouteImport } from './routes/_app.staff.reports'
+import { Route as AppStaffVouchersRouteImport } from './routes/_app.staff.vouchers'
 import { Route as AppCustomerReceiptCodeRouteImport } from './routes/_app.customer.receipt.$code'
+import { Route as AppCustomerSuccessCodeRouteImport } from './routes/_app.customer.success.$code'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -169,6 +172,11 @@ const AppCustomerPreorderRoute = AppCustomerPreorderRouteImport.update({
   path: '/customer/preorder',
   getParentRoute: () => AppRoute,
 } as any)
+const AppCustomerWishlistRoute = AppCustomerWishlistRouteImport.update({
+  id: '/customer/wishlist',
+  path: '/customer/wishlist',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppMsmeIndexRoute = AppMsmeIndexRouteImport.update({
   id: '/msme/',
   path: '/msme/',
@@ -244,9 +252,19 @@ const AppStaffReportsRoute = AppStaffReportsRouteImport.update({
   path: '/staff/reports',
   getParentRoute: () => AppRoute,
 } as any)
+const AppStaffVouchersRoute = AppStaffVouchersRouteImport.update({
+  id: '/staff/vouchers',
+  path: '/staff/vouchers',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppCustomerReceiptCodeRoute = AppCustomerReceiptCodeRouteImport.update({
   id: '/customer/receipt/$code',
   path: '/customer/receipt/$code',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCustomerSuccessCodeRoute = AppCustomerSuccessCodeRouteImport.update({
+  id: '/customer/success/$code',
+  path: '/customer/success/$code',
   getParentRoute: () => AppRoute,
 } as any)
 
@@ -272,6 +290,7 @@ export interface FileRoutesByFullPath {
   '/customer/history': typeof AppCustomerHistoryRoute
   '/customer/orders': typeof AppCustomerOrdersRoute
   '/customer/preorder': typeof AppCustomerPreorderRoute
+  '/customer/wishlist': typeof AppCustomerWishlistRoute
   '/msme/bulk': typeof AppMsmeBulkRoute
   '/msme/inquiry': typeof AppMsmeInquiryRoute
   '/prod/alerts': typeof AppProdAlertsRoute
@@ -284,12 +303,14 @@ export interface FileRoutesByFullPath {
   '/staff/pickup': typeof AppStaffPickupRoute
   '/staff/products': typeof AppStaffProductsRoute
   '/staff/reports': typeof AppStaffReportsRoute
+  '/staff/vouchers': typeof AppStaffVouchersRoute
   '/admin/': typeof AppAdminIndexRoute
   '/customer/': typeof AppCustomerIndexRoute
   '/msme/': typeof AppMsmeIndexRoute
   '/prod/': typeof AppProdIndexRoute
   '/staff/': typeof AppStaffIndexRoute
   '/customer/receipt/$code': typeof AppCustomerReceiptCodeRoute
+  '/customer/success/$code': typeof AppCustomerSuccessCodeRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -313,6 +334,7 @@ export interface FileRoutesByTo {
   '/customer/history': typeof AppCustomerHistoryRoute
   '/customer/orders': typeof AppCustomerOrdersRoute
   '/customer/preorder': typeof AppCustomerPreorderRoute
+  '/customer/wishlist': typeof AppCustomerWishlistRoute
   '/msme/bulk': typeof AppMsmeBulkRoute
   '/msme/inquiry': typeof AppMsmeInquiryRoute
   '/prod/alerts': typeof AppProdAlertsRoute
@@ -325,12 +347,14 @@ export interface FileRoutesByTo {
   '/staff/pickup': typeof AppStaffPickupRoute
   '/staff/products': typeof AppStaffProductsRoute
   '/staff/reports': typeof AppStaffReportsRoute
+  '/staff/vouchers': typeof AppStaffVouchersRoute
   '/admin': typeof AppAdminIndexRoute
   '/customer': typeof AppCustomerIndexRoute
   '/msme': typeof AppMsmeIndexRoute
   '/prod': typeof AppProdIndexRoute
   '/staff': typeof AppStaffIndexRoute
   '/customer/receipt/$code': typeof AppCustomerReceiptCodeRoute
+  '/customer/success/$code': typeof AppCustomerSuccessCodeRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -356,6 +380,7 @@ export interface FileRoutesById {
   '/_app/customer/history': typeof AppCustomerHistoryRoute
   '/_app/customer/orders': typeof AppCustomerOrdersRoute
   '/_app/customer/preorder': typeof AppCustomerPreorderRoute
+  '/_app/customer/wishlist': typeof AppCustomerWishlistRoute
   '/_app/msme/bulk': typeof AppMsmeBulkRoute
   '/_app/msme/inquiry': typeof AppMsmeInquiryRoute
   '/_app/prod/alerts': typeof AppProdAlertsRoute
@@ -368,12 +393,14 @@ export interface FileRoutesById {
   '/_app/staff/pickup': typeof AppStaffPickupRoute
   '/_app/staff/products': typeof AppStaffProductsRoute
   '/_app/staff/reports': typeof AppStaffReportsRoute
+  '/_app/staff/vouchers': typeof AppStaffVouchersRoute
   '/_app/admin/': typeof AppAdminIndexRoute
   '/_app/customer/': typeof AppCustomerIndexRoute
   '/_app/msme/': typeof AppMsmeIndexRoute
   '/_app/prod/': typeof AppProdIndexRoute
   '/_app/staff/': typeof AppStaffIndexRoute
   '/_app/customer/receipt/$code': typeof AppCustomerReceiptCodeRoute
+  '/_app/customer/success/$code': typeof AppCustomerSuccessCodeRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -399,6 +426,7 @@ export interface FileRouteTypes {
     | '/customer/history'
     | '/customer/orders'
     | '/customer/preorder'
+    | '/customer/wishlist'
     | '/msme/bulk'
     | '/msme/inquiry'
     | '/prod/alerts'
@@ -411,12 +439,14 @@ export interface FileRouteTypes {
     | '/staff/pickup'
     | '/staff/products'
     | '/staff/reports'
+    | '/staff/vouchers'
     | '/admin/'
     | '/customer/'
     | '/msme/'
     | '/prod/'
     | '/staff/'
     | '/customer/receipt/$code'
+    | '/customer/success/$code'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -440,6 +470,7 @@ export interface FileRouteTypes {
     | '/customer/history'
     | '/customer/orders'
     | '/customer/preorder'
+    | '/customer/wishlist'
     | '/msme/bulk'
     | '/msme/inquiry'
     | '/prod/alerts'
@@ -452,12 +483,14 @@ export interface FileRouteTypes {
     | '/staff/pickup'
     | '/staff/products'
     | '/staff/reports'
+    | '/staff/vouchers'
     | '/admin'
     | '/customer'
     | '/msme'
     | '/prod'
     | '/staff'
     | '/customer/receipt/$code'
+    | '/customer/success/$code'
   id:
     | '__root__'
     | '/'
@@ -482,6 +515,7 @@ export interface FileRouteTypes {
     | '/_app/customer/history'
     | '/_app/customer/orders'
     | '/_app/customer/preorder'
+    | '/_app/customer/wishlist'
     | '/_app/msme/bulk'
     | '/_app/msme/inquiry'
     | '/_app/prod/alerts'
@@ -494,12 +528,14 @@ export interface FileRouteTypes {
     | '/_app/staff/pickup'
     | '/_app/staff/products'
     | '/_app/staff/reports'
+    | '/_app/staff/vouchers'
     | '/_app/admin/'
     | '/_app/customer/'
     | '/_app/msme/'
     | '/_app/prod/'
     | '/_app/staff/'
     | '/_app/customer/receipt/$code'
+    | '/_app/customer/success/$code'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -686,6 +722,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppCustomerPreorderRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/customer/wishlist': {
+      id: '/_app/customer/wishlist'
+      path: '/customer/wishlist'
+      fullPath: '/customer/wishlist'
+      preLoaderRoute: typeof AppCustomerWishlistRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/msme/': {
       id: '/_app/msme/'
       path: '/msme'
@@ -791,11 +834,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppStaffReportsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/staff/vouchers': {
+      id: '/_app/staff/vouchers'
+      path: '/staff/vouchers'
+      fullPath: '/staff/vouchers'
+      preLoaderRoute: typeof AppStaffVouchersRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/customer/receipt/$code': {
       id: '/_app/customer/receipt/$code'
       path: '/customer/receipt/$code'
       fullPath: '/customer/receipt/$code'
       preLoaderRoute: typeof AppCustomerReceiptCodeRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/customer/success/$code': {
+      id: '/_app/customer/success/$code'
+      path: '/customer/success/$code'
+      fullPath: '/customer/success/$code'
+      preLoaderRoute: typeof AppCustomerSuccessCodeRouteImport
       parentRoute: typeof AppRoute
     }
   }
@@ -813,6 +870,7 @@ interface AppRouteChildren {
   AppCustomerHistoryRoute: typeof AppCustomerHistoryRoute
   AppCustomerOrdersRoute: typeof AppCustomerOrdersRoute
   AppCustomerPreorderRoute: typeof AppCustomerPreorderRoute
+  AppCustomerWishlistRoute: typeof AppCustomerWishlistRoute
   AppMsmeBulkRoute: typeof AppMsmeBulkRoute
   AppMsmeInquiryRoute: typeof AppMsmeInquiryRoute
   AppProdAlertsRoute: typeof AppProdAlertsRoute
@@ -825,12 +883,14 @@ interface AppRouteChildren {
   AppStaffPickupRoute: typeof AppStaffPickupRoute
   AppStaffProductsRoute: typeof AppStaffProductsRoute
   AppStaffReportsRoute: typeof AppStaffReportsRoute
+  AppStaffVouchersRoute: typeof AppStaffVouchersRoute
   AppAdminIndexRoute: typeof AppAdminIndexRoute
   AppCustomerIndexRoute: typeof AppCustomerIndexRoute
   AppMsmeIndexRoute: typeof AppMsmeIndexRoute
   AppProdIndexRoute: typeof AppProdIndexRoute
   AppStaffIndexRoute: typeof AppStaffIndexRoute
   AppCustomerReceiptCodeRoute: typeof AppCustomerReceiptCodeRoute
+  AppCustomerSuccessCodeRoute: typeof AppCustomerSuccessCodeRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
@@ -845,6 +905,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppCustomerHistoryRoute: AppCustomerHistoryRoute,
   AppCustomerOrdersRoute: AppCustomerOrdersRoute,
   AppCustomerPreorderRoute: AppCustomerPreorderRoute,
+  AppCustomerWishlistRoute: AppCustomerWishlistRoute,
   AppMsmeBulkRoute: AppMsmeBulkRoute,
   AppMsmeInquiryRoute: AppMsmeInquiryRoute,
   AppProdAlertsRoute: AppProdAlertsRoute,
@@ -857,12 +918,14 @@ const AppRouteChildren: AppRouteChildren = {
   AppStaffPickupRoute: AppStaffPickupRoute,
   AppStaffProductsRoute: AppStaffProductsRoute,
   AppStaffReportsRoute: AppStaffReportsRoute,
+  AppStaffVouchersRoute: AppStaffVouchersRoute,
   AppAdminIndexRoute: AppAdminIndexRoute,
   AppCustomerIndexRoute: AppCustomerIndexRoute,
   AppMsmeIndexRoute: AppMsmeIndexRoute,
   AppProdIndexRoute: AppProdIndexRoute,
   AppStaffIndexRoute: AppStaffIndexRoute,
   AppCustomerReceiptCodeRoute: AppCustomerReceiptCodeRoute,
+  AppCustomerSuccessCodeRoute: AppCustomerSuccessCodeRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

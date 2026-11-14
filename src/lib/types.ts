@@ -7,7 +7,8 @@ export type PaymentStatus = "Pending" | "Paid";
 export type InquiryStatus = "PENDING" | "REVIEWED" | "REPLIED";
 
 export interface JourneyStep { id: number; productId: number; stepNumber: number; title: string; description: string }
-export interface Batch { id: number; productId: number; batchCode: string; mfgDate: string; expDate: string; qrUrl: string | null; quantity: number; product?: Product | undefined }
+export interface Batch { id: number; productId: number; batchCode: string; mfgDate: string; expDate: string; qrUrl: string | null; quantity: number;
+  isSpoiled: boolean; spoiledAt: string | null; spoiledQty: number; product?: Product | undefined }
 export interface Product {
   id: number; name: string; description: string; price: number; shelfLifeDays: number; imageUrl: string | null; category: string;
   status: ProductStatus; stock: number; sourceMaterial: string | null; sourceLocation: string | null; featured: boolean; gallery: string[];
@@ -17,7 +18,7 @@ export interface Product {
 export interface Order {
   id: number; customerId: string; customerName: string; productId: number; quantity: number; code: string; type: OrderType; status: OrderStatus;
   batchId: number | null; createdAt: string; completedAt: string | null;
-  paymentMethod: PaymentMethod; paymentStatus: PaymentStatus;
+  paymentMethod: PaymentMethod; paymentStatus: PaymentStatus; voucherCode: string | null; discountAmount: number;
   product: Product; batch: { batchCode: string } | null; customer?: { name: string; email: string } | null;
 }
 export interface Inquiry {
@@ -28,7 +29,7 @@ export interface Notification { id: number; type: string; title: string; message
 export interface Announcement { id: number; title: string; body: string; isDemo: boolean; createdAt: string }
 export interface SiteSettings { address: string; phone: string; email: string; hours: string; about: string }
 export interface Idea { id: number; title: string; description: string; status: string; authorName: string; votes: number; createdAt: string }
-export interface Review { id: number; productId: number; rating: number; comment: string; reviewerName: string; createdAt: string }
+export interface Review { id: number; productId: number; userId: string; rating: number; comment: string; reviewerName: string; createdAt: string }
 export interface Profile { id: string; name: string; email: string; phone: string; address: string; role: Role }
 export interface AlertConfig { daysBeforeExpiry: number; monitorProductIds: number[]; monitorBatchIds: number[] }
 export interface ChatContact { id: string; name: string; role: Role; lastMessage: string | null; lastAt: string | null; unread: number }
@@ -39,3 +40,4 @@ export interface Impact {
   products: number; batches: number; customers: number; ideas: number; orders: number; packs: number; marketReady: number;
   inDevelopment: number; localSources: number; sources: { sourceMaterial: string; sourceLocation: string }[]; top: { name: string; qty: number }[];
 }
+export interface Voucher { id: number; code: string; discountPercentage: number; isActive: boolean; createdAt: string }

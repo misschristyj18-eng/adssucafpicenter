@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
+import { ImageOff, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import Icon from "./Icon";
 import BackButton from "./BackButton";
@@ -41,8 +42,13 @@ export const Table = ({ head, children }: { head: string[]; children: ReactNode 
   </div>
 );
 
-export const Empty = ({ text = "Nothing here yet." }: { text?: string }) => (
-  <div className="card flex flex-col items-center gap-2 py-6 text-center text-muted-foreground"><Icon name="leaf" circle size={36} />{text}</div>
+// Friendly empty state: icon, message, and an optional link to the next step
+export const Empty = ({ text = "Nothing here yet.", icon = "leaf", action }: { text?: string; icon?: string; action?: { to: string; label: string } | undefined }) => (
+  <div className="card flex flex-col items-center gap-3 py-8 text-center text-muted-foreground">
+    <Icon name={icon} circle size={44} />
+    <p className="max-w-sm text-sm">{text}</p>
+    {action && <Link to={action.to as "/"} className="btn-gold px-4 py-2 text-sm">{action.label}</Link>}
+  </div>
 );
 
 // Summary card. With `to` it becomes a clickable link. Text wraps instead of being cut off.
@@ -66,7 +72,9 @@ export const Stat = ({ label, value, icon = "chart", to, search }: { label: stri
 export function ProductImg({ src, alt, className = "" }: { src?: string | null; alt: string; className?: string }) {
   const [bad, setBad] = useState(false);
   return bad || !src ? (
-    <div className={cn("flex items-center justify-center bg-secondary", className)} role="img" aria-label={alt || "No photo"}><Icon name="leaf" circle size={44} /></div>
+    <div className={cn("flex flex-col items-center justify-center gap-1 bg-muted text-muted-foreground", className)} role="img" aria-label={alt ? `${alt} (no image)` : "No image"}>
+      <ImageOff size={28} strokeWidth={1.6} aria-hidden="true" /><span className="text-[11px] font-medium">No Image</span>
+    </div>
   ) : (
     <img src={src} alt={alt} loading="lazy" onError={() => setBad(true)} className={cn("bg-product object-contain p-2", className)} />
   );
@@ -82,6 +90,20 @@ export const Stars = ({ value = 0, size = 14 }: { value?: number; size?: number 
     ))}
   </span>
 );
+
+// Clickable 1-5 star picker for reviews
+export function StarInput({ value, onChange }: { value: number; onChange: (n: number) => void }) {
+  return (
+    <div className="flex items-center gap-1" role="radiogroup" aria-label="Rating">
+      {[1, 2, 3, 4, 5].map((n) => (
+        <button key={n} type="button" role="radio" aria-checked={value === n} aria-label={`${n} star${n > 1 ? "s" : ""}`} onClick={() => onChange(n)} className="rounded p-0.5 text-gold transition hover:scale-110">
+          <svg width={28} height={28} viewBox="0 0 24 24" fill={n <= value ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.5 2.9 1-6.1L3.2 9.5l6.1-.9z" /></svg>
+        </button>
+      ))}
+      <span className="ml-1 text-sm text-muted-foreground">{value} / 5</span>
+    </div>
+  );
+}
 
 export const StatusTag = ({ status }: { status: string }) => {
   const ready = status === "MARKET_READY";
@@ -128,4 +150,9 @@ export const Banner = ({ children, tone = "info" }: { children: ReactNode; tone?
 
 export const DemoTag = () => <span className="rounded bg-warning-soft px-1.5 py-0.5 text-[10px] font-medium uppercase text-warning">Demo</span>;
 
-export const Loading = ({ text = "Loading..." }: { text?: string }) => <p className="text-muted-foreground">{text}</p>;
+// Shown while data is being fetched, so pages are never blank
+export const Loading = ({ text = "Loading..." }: { text?: string }) => (
+  <div className="flex min-h-[8rem] items-center justify-center gap-2 text-sm text-muted-foreground" role="status" aria-live="polite">
+    <Loader2 className="animate-spin text-forest" size={22} aria-hidden="true" />{text}
+  </div>
+);

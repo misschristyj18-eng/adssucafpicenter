@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
-import { getReviews } from "@/lib/api";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { addReview, errMsg, getMyOrders, getReviews } from "@/lib/api";
+import { fmtDate } from "@/lib/format";
 import { useAuth } from "@/lib/auth";
 import type { Product } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -10,16 +11,56 @@ import Icon from "./Icon";
 import JourneyTimeline from "./JourneyTimeline";
 import FreshnessCountdown from "./FreshnessCountdown";
 import { avgRating, canBuy } from "./ProductCard";
-import { ProductImg, peso, Stars, StatusTag, Modal } from "./ui";
+import { ProductImg, peso, Stars, StatusTag, Modal, Msg, StarInput, Loading } from "./ui";
+import WishlistHeart from "./WishlistHeart";
+import type { Wish } from "./ProductCard";
+
+// Review form for customers who already picked this product up (completed order)
+export function ReviewForm({ productId, initial, onSaved }: { productId: number; initial?: { rating: number; comment: string } | undefined; onSaved?: () => void }) {
+  const qc = useQueryClient();
+  const [f, setF] = useState({ rating: initial?.rating || 5, comment: initial?.comment || "" });
+  const [msg, setMsg] = useState({ text: "", error: false });
+  const [busy, setBusy] = useState(false);
+  const submit = async (e: FormEvent) => {
+    e.preventDefault(); setBusy(true);
+    try {
+      await addReview(productId, f.rating, f.comment);
+      setMsg({ text: "Thank you! Your review is saved.", error: false });
+      qc.invalidateQueries({ queryKey: ["reviews"] }); qc.invalidateQueries({ queryKey: ["products"] });
+      onSaved?.();
+    } catch (x) { setMsg({ text: errMsg(x), error: true }); }
+    setBusy(false);
+  };
+  return (
+    <form onSubmit={submit} className="space-y-3">
+      <StarInput value={f.rating} onChange={(rating) => setF({ ...f, rating })} />
+      <textarea className="input" rows={3} required maxLength={500} placeholder="Short comment: taste, packaging, value" aria-label="Review comment" value={f.comment} onChange={(e) => setF({ ...f, comment: e.target.value })} />
+      <Msg {...msg} />
+      <button className="btn-gold w-full" disabled={busy}>{busy ? "Saving..." : initial ? "Update review" : "Submit review"}</button>
+    </form>
+  );
+}
 
 function Reviews({ product }: { product: Product }) {
   const { user } = useAuth();
-  const { data: list = [] } = useQuery({ queryKey: ["reviews", product.id], queryFn: () => getReviews(product.id) });
+  const { data: list, isLoading } = useQuery({ queryKey: ["reviews", product.id], queryFn: () => getReviews(product.id) });
+  const isCustomer = user?.role === "CUSTOMER";
+  const mine = useQuery({ queryKey: ["orders", "mine", user?.id], queryFn: () => getMyOrders(user!.id), enabled: isCustomer });
+  const pickedUp = !!mine.data?.some((o) => o.productId === product.id && o.status === "COMPLETED");
+  const own = list?.find((r) => r.userId === user?.id);
+  const [writing, setWriting] = useState(false);
+  const avg = avgRating(list || []);
   return (
     <div className="space-y-2">
-      <h3 className="flex items-center gap-2 text-sm font-semibold text-forest"><Icon name="star" circle size={26} />Reviews ({list.length})</h3>
-      {list.map((r) => <div key={r.id} className="rounded-lg bg-muted p-2 text-xs"><div className="flex items-center justify-between"><b>{r.reviewerName}</b><Stars value={r.rating} size={12} /></div><p className="text-muted-foreground">{r.comment}</p></div>)}
-      {user?.role === "CUSTOMER" && <p className="rounded-lg bg-muted p-2 text-xs text-muted-foreground">Bought this product? Leave your review from <Link className="text-forest underline" to="/customer/history">Order History</Link> once your order is completed.</p>}
+      <h3 className="flex items-center gap-2 text-sm font-semibold text-forest"><Icon name="star" circle size={26} />Reviews ({list?.length ?? 0})</h3>
+      {!!list?.length && <p className="flex items-center gap-2 text-sm"><Stars value={avg} /><b>{avg.toFixed(1)}</b><span className="text-muted-foreground">average from {list.length} review{list.length === 1 ? "" : "s"}</span></p>}
+      {isLoading && <Loading text="Loading reviews..." />}
+      {list && !list.length && <p className="text-xs text-muted-foreground">No reviews yet.</p>}
+      {list?.map((r) => <div key={r.id} className="rounded-lg bg-muted p-2 text-xs"><div className="flex items-center justify-between gap-2"><b className="min-w-0 break-words">{r.reviewerName}</b><Stars value={r.rating} size={12} /></div><p className="text-muted-foreground">{r.comment}</p><p className="mt-0.5 text-[10px] text-muted-foreground">{fmtDate(r.createdAt)}</p></div>)}
+      {isCustomer && pickedUp && (writing
+        ? <div className="rounded-xl border border-border p-3"><ReviewForm productId={product.id} initial={own ? { rating: own.rating, comment: own.comment } : undefined} onSaved={() => setWriting(false)} /></div>
+        : <button type="button" className="btn-ghost w-full" onClick={() => setWriting(true)}><Icon name="star" size={16} />{own ? "Edit your review" : "Rate this product"}</button>)}
+      {isCustomer && mine.data && !pickedUp && <p className="rounded-lg bg-muted p-2 text-xs text-muted-foreground">You can rate this product after you pick up an order of it. See <Link className="text-forest underline" to="/customer/history">Order History</Link>.</p>}
     </div>
   );
 }
@@ -60,8 +101,8 @@ function MeetTheFarmers({ product }: { product: Product }) {
 export type ShopMode = "guest" | "customer" | "msme" | "other";
 
 // mode decides which main button is shown
-export default function ProductModal({ product, all, mode, onClose, onOpen, onAdd, onLogin }: {
-  product: Product; all: Product[]; mode: ShopMode; onClose: () => void; onOpen: (p: Product) => void; onAdd: (p: Product) => void; onLogin: () => void;
+export default function ProductModal({ product, all, mode, onClose, onOpen, onAdd, onLogin, wish }: {
+  product: Product; all: Product[]; mode: ShopMode; onClose: () => void; onOpen: (p: Product) => void; onAdd: (p: Product) => void; onLogin: () => void; wish?: Wish | undefined;
 }) {
   const batch = product.batches?.[0];
   const images = [product.imageUrl, ...(product.gallery || [])].filter(Boolean) as string[];
@@ -77,7 +118,12 @@ export default function ProductModal({ product, all, mode, onClose, onOpen, onAd
 
   return (
     <Modal title={product.name} onClose={onClose} wide>
-      <div className="mb-3 flex flex-wrap items-center gap-2"><StatusTag status={product.status} /><Stars value={avgRating(product.reviews)} /><span className="text-xs text-muted-foreground">{product.popularity} packs ordered</span></div>
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        <StatusTag status={product.status} />
+        <span className="flex items-center gap-1 text-xs text-muted-foreground"><Stars value={avgRating(product.reviews)} />{product.reviews.length ? `${avgRating(product.reviews).toFixed(1)} (${product.reviews.length})` : "No ratings yet"}</span>
+        <span className="text-xs text-muted-foreground">{product.popularity} packs ordered</span>
+        {wish && <span className="ml-auto flex items-center gap-2 text-xs text-muted-foreground">{wish.saved ? "In your wishlist" : "Save"}<WishlistHeart saved={wish.saved} onToggle={wish.toggle} name={product.name} /></span>}
+      </div>
       <div className="grid gap-4 md:grid-cols-2">
         <div className="space-y-3">
           <ProductImg src={images[img] ?? null} alt={product.name} className="h-64 w-full rounded-xl border border-border" />

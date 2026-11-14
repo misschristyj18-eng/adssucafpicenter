@@ -1,4 +1,5 @@
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { useAuth } from "./auth";
 import type { Product } from "./types";
 
 interface CartItem { product: Product; qty: number }
@@ -13,8 +14,31 @@ export const useCart = () => {
   return v;
 };
 
+// The cart is saved in this browser per account, so a page refresh keeps it and another account never sees it.
+const keyFor = (userId: string) => `cafpi-cart-${userId}`;
+function readCart(key: string): CartItem[] {
+  try {
+    const list = JSON.parse(localStorage.getItem(key) || "[]");
+    return Array.isArray(list) ? list.filter((i) => i?.product?.id && Number.isInteger(i.qty) && i.qty > 0) : [];
+  } catch { return []; }
+}
+
 export function CartProvider({ children }: { children: ReactNode }) {
+  const { user } = useAuth();
   const [items, setItems] = useState<CartItem[]>([]);
+  const loaded = useRef<string | null>(null);
+  const userId = user?.id ?? null;
+
+  useEffect(() => {
+    loaded.current = null;
+    setItems(userId ? readCart(keyFor(userId)) : []);
+    loaded.current = userId;
+  }, [userId]);
+  useEffect(() => {
+    if (!userId || loaded.current !== userId) return;
+    try { localStorage.setItem(keyFor(userId), JSON.stringify(items)); } catch { /* storage full or blocked */ }
+  }, [items, userId]);
+
   const add = (product: Product) =>
     setItems((cur) => {
       const found = cur.find((i) => i.product.id === product.id);
