@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Business writes (orders, batches, stock, inquiries, chat, admin actions) go through security-definer Postgres RPCs in `src/lib/api.ts`; why: keeps role checks and stock changes atomic on the server.
+- Roles live only in `public.user_roles` and are checked with `has_role`; why: prevents privilege escalation via profile edits.
+- Pages live in `src/components/pages/`, routes in `src/routes/` stay thin wrappers; why: keeps role layouts and guards in one place.
+- PDF/Excel reports are generated in the browser (`src/lib/reports.ts`); why: the server runtime is a Worker without Node file libraries.

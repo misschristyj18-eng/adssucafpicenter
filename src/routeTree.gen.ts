@@ -10,33 +10,498 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AppRouteImport } from './routes/_app'
+import { Route as CheckoutRouteImport } from './routes/checkout'
+import { Route as IdeasRouteImport } from './routes/ideas'
+import { Route as ImpactRouteImport } from './routes/impact'
+import { Route as JourneyRouteImport } from './routes/journey'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as RegisterRouteImport } from './routes/register'
+import { Route as ShopRouteImport } from './routes/shop'
+import { Route as AppMessagesRouteImport } from './routes/_app.messages'
+import { Route as AppNotificationsRouteImport } from './routes/_app.notifications'
+import { Route as AppProfileRouteImport } from './routes/_app.profile'
+import { Route as TraceIndexRouteImport } from './routes/trace.index'
+import { Route as TraceBatchCodeRouteImport } from './routes/trace.$batchCode'
+import { Route as AppAdminIndexRouteImport } from './routes/_app.admin.index'
+import { Route as AppAdminActivityRouteImport } from './routes/_app.admin.activity'
+import { Route as AppAdminReportsRouteImport } from './routes/_app.admin.reports'
+import { Route as AppAdminUsersRouteImport } from './routes/_app.admin.users'
+import { Route as AppCustomerIndexRouteImport } from './routes/_app.customer.index'
+import { Route as AppCustomerAlertsRouteImport } from './routes/_app.customer.alerts'
+import { Route as AppCustomerCheckoutRouteImport } from './routes/_app.customer.checkout'
+import { Route as AppCustomerHistoryRouteImport } from './routes/_app.customer.history'
+import { Route as AppCustomerOrdersRouteImport } from './routes/_app.customer.orders'
+import { Route as AppCustomerPreorderRouteImport } from './routes/_app.customer.preorder'
+import { Route as AppMsmeIndexRouteImport } from './routes/_app.msme.index'
+import { Route as AppMsmeBulkRouteImport } from './routes/_app.msme.bulk'
+import { Route as AppMsmeInquiryRouteImport } from './routes/_app.msme.inquiry'
+import { Route as AppProdIndexRouteImport } from './routes/_app.prod.index'
+import { Route as AppProdAlertsRouteImport } from './routes/_app.prod.alerts'
+import { Route as AppProdInventoryRouteImport } from './routes/_app.prod.inventory'
+import { Route as AppProdPlannerRouteImport } from './routes/_app.prod.planner'
+import { Route as AppProdQrRouteImport } from './routes/_app.prod.qr'
+import { Route as AppStaffIndexRouteImport } from './routes/_app.staff.index'
+import { Route as AppStaffContentRouteImport } from './routes/_app.staff.content'
+import { Route as AppStaffInquiriesRouteImport } from './routes/_app.staff.inquiries'
+import { Route as AppStaffOrdersRouteImport } from './routes/_app.staff.orders'
+import { Route as AppStaffPickupRouteImport } from './routes/_app.staff.pickup'
+import { Route as AppStaffProductsRouteImport } from './routes/_app.staff.products'
+import { Route as AppStaffReportsRouteImport } from './routes/_app.staff.reports'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppRoute = AppRouteImport.update({
+  id: '/_app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CheckoutRoute = CheckoutRouteImport.update({
+  id: '/checkout',
+  path: '/checkout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IdeasRoute = IdeasRouteImport.update({
+  id: '/ideas',
+  path: '/ideas',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ImpactRoute = ImpactRouteImport.update({
+  id: '/impact',
+  path: '/impact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JourneyRoute = JourneyRouteImport.update({
+  id: '/journey',
+  path: '/journey',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RegisterRoute = RegisterRouteImport.update({
+  id: '/register',
+  path: '/register',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShopRoute = ShopRouteImport.update({
+  id: '/shop',
+  path: '/shop',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppMessagesRoute = AppMessagesRouteImport.update({
+  id: '/messages',
+  path: '/messages',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppNotificationsRoute = AppNotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppProfileRoute = AppProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => AppRoute,
+} as any)
+const TraceIndexRoute = TraceIndexRouteImport.update({
+  id: '/trace/',
+  path: '/trace/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TraceBatchCodeRoute = TraceBatchCodeRouteImport.update({
+  id: '/trace/$batchCode',
+  path: '/trace/$batchCode',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppAdminIndexRoute = AppAdminIndexRouteImport.update({
+  id: '/admin/',
+  path: '/admin/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAdminActivityRoute = AppAdminActivityRouteImport.update({
+  id: '/admin/activity',
+  path: '/admin/activity',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAdminReportsRoute = AppAdminReportsRouteImport.update({
+  id: '/admin/reports',
+  path: '/admin/reports',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAdminUsersRoute = AppAdminUsersRouteImport.update({
+  id: '/admin/users',
+  path: '/admin/users',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCustomerIndexRoute = AppCustomerIndexRouteImport.update({
+  id: '/customer/',
+  path: '/customer/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCustomerAlertsRoute = AppCustomerAlertsRouteImport.update({
+  id: '/customer/alerts',
+  path: '/customer/alerts',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCustomerCheckoutRoute = AppCustomerCheckoutRouteImport.update({
+  id: '/customer/checkout',
+  path: '/customer/checkout',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCustomerHistoryRoute = AppCustomerHistoryRouteImport.update({
+  id: '/customer/history',
+  path: '/customer/history',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCustomerOrdersRoute = AppCustomerOrdersRouteImport.update({
+  id: '/customer/orders',
+  path: '/customer/orders',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCustomerPreorderRoute = AppCustomerPreorderRouteImport.update({
+  id: '/customer/preorder',
+  path: '/customer/preorder',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMsmeIndexRoute = AppMsmeIndexRouteImport.update({
+  id: '/msme/',
+  path: '/msme/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMsmeBulkRoute = AppMsmeBulkRouteImport.update({
+  id: '/msme/bulk',
+  path: '/msme/bulk',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMsmeInquiryRoute = AppMsmeInquiryRouteImport.update({
+  id: '/msme/inquiry',
+  path: '/msme/inquiry',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppProdIndexRoute = AppProdIndexRouteImport.update({
+  id: '/prod/',
+  path: '/prod/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppProdAlertsRoute = AppProdAlertsRouteImport.update({
+  id: '/prod/alerts',
+  path: '/prod/alerts',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppProdInventoryRoute = AppProdInventoryRouteImport.update({
+  id: '/prod/inventory',
+  path: '/prod/inventory',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppProdPlannerRoute = AppProdPlannerRouteImport.update({
+  id: '/prod/planner',
+  path: '/prod/planner',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppProdQrRoute = AppProdQrRouteImport.update({
+  id: '/prod/qr',
+  path: '/prod/qr',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppStaffIndexRoute = AppStaffIndexRouteImport.update({
+  id: '/staff/',
+  path: '/staff/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppStaffContentRoute = AppStaffContentRouteImport.update({
+  id: '/staff/content',
+  path: '/staff/content',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppStaffInquiriesRoute = AppStaffInquiriesRouteImport.update({
+  id: '/staff/inquiries',
+  path: '/staff/inquiries',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppStaffOrdersRoute = AppStaffOrdersRouteImport.update({
+  id: '/staff/orders',
+  path: '/staff/orders',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppStaffPickupRoute = AppStaffPickupRouteImport.update({
+  id: '/staff/pickup',
+  path: '/staff/pickup',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppStaffProductsRoute = AppStaffProductsRouteImport.update({
+  id: '/staff/products',
+  path: '/staff/products',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppStaffReportsRoute = AppStaffReportsRouteImport.update({
+  id: '/staff/reports',
+  path: '/staff/reports',
+  getParentRoute: () => AppRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/checkout': typeof CheckoutRoute
+  '/ideas': typeof IdeasRoute
+  '/impact': typeof ImpactRoute
+  '/journey': typeof JourneyRoute
+  '/login': typeof LoginRoute
+  '/register': typeof RegisterRoute
+  '/shop': typeof ShopRoute
+  '/messages': typeof AppMessagesRoute
+  '/notifications': typeof AppNotificationsRoute
+  '/profile': typeof AppProfileRoute
+  '/trace/$batchCode': typeof TraceBatchCodeRoute
+  '/trace/': typeof TraceIndexRoute
+  '/admin/activity': typeof AppAdminActivityRoute
+  '/admin/reports': typeof AppAdminReportsRoute
+  '/admin/users': typeof AppAdminUsersRoute
+  '/customer/alerts': typeof AppCustomerAlertsRoute
+  '/customer/checkout': typeof AppCustomerCheckoutRoute
+  '/customer/history': typeof AppCustomerHistoryRoute
+  '/customer/orders': typeof AppCustomerOrdersRoute
+  '/customer/preorder': typeof AppCustomerPreorderRoute
+  '/msme/bulk': typeof AppMsmeBulkRoute
+  '/msme/inquiry': typeof AppMsmeInquiryRoute
+  '/prod/alerts': typeof AppProdAlertsRoute
+  '/prod/inventory': typeof AppProdInventoryRoute
+  '/prod/planner': typeof AppProdPlannerRoute
+  '/prod/qr': typeof AppProdQrRoute
+  '/staff/content': typeof AppStaffContentRoute
+  '/staff/inquiries': typeof AppStaffInquiriesRoute
+  '/staff/orders': typeof AppStaffOrdersRoute
+  '/staff/pickup': typeof AppStaffPickupRoute
+  '/staff/products': typeof AppStaffProductsRoute
+  '/staff/reports': typeof AppStaffReportsRoute
+  '/admin/': typeof AppAdminIndexRoute
+  '/customer/': typeof AppCustomerIndexRoute
+  '/msme/': typeof AppMsmeIndexRoute
+  '/prod/': typeof AppProdIndexRoute
+  '/staff/': typeof AppStaffIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/checkout': typeof CheckoutRoute
+  '/ideas': typeof IdeasRoute
+  '/impact': typeof ImpactRoute
+  '/journey': typeof JourneyRoute
+  '/login': typeof LoginRoute
+  '/register': typeof RegisterRoute
+  '/shop': typeof ShopRoute
+  '/messages': typeof AppMessagesRoute
+  '/notifications': typeof AppNotificationsRoute
+  '/profile': typeof AppProfileRoute
+  '/trace/$batchCode': typeof TraceBatchCodeRoute
+  '/trace': typeof TraceIndexRoute
+  '/admin/activity': typeof AppAdminActivityRoute
+  '/admin/reports': typeof AppAdminReportsRoute
+  '/admin/users': typeof AppAdminUsersRoute
+  '/customer/alerts': typeof AppCustomerAlertsRoute
+  '/customer/checkout': typeof AppCustomerCheckoutRoute
+  '/customer/history': typeof AppCustomerHistoryRoute
+  '/customer/orders': typeof AppCustomerOrdersRoute
+  '/customer/preorder': typeof AppCustomerPreorderRoute
+  '/msme/bulk': typeof AppMsmeBulkRoute
+  '/msme/inquiry': typeof AppMsmeInquiryRoute
+  '/prod/alerts': typeof AppProdAlertsRoute
+  '/prod/inventory': typeof AppProdInventoryRoute
+  '/prod/planner': typeof AppProdPlannerRoute
+  '/prod/qr': typeof AppProdQrRoute
+  '/staff/content': typeof AppStaffContentRoute
+  '/staff/inquiries': typeof AppStaffInquiriesRoute
+  '/staff/orders': typeof AppStaffOrdersRoute
+  '/staff/pickup': typeof AppStaffPickupRoute
+  '/staff/products': typeof AppStaffProductsRoute
+  '/staff/reports': typeof AppStaffReportsRoute
+  '/admin': typeof AppAdminIndexRoute
+  '/customer': typeof AppCustomerIndexRoute
+  '/msme': typeof AppMsmeIndexRoute
+  '/prod': typeof AppProdIndexRoute
+  '/staff': typeof AppStaffIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_app': typeof AppRouteWithChildren
+  '/checkout': typeof CheckoutRoute
+  '/ideas': typeof IdeasRoute
+  '/impact': typeof ImpactRoute
+  '/journey': typeof JourneyRoute
+  '/login': typeof LoginRoute
+  '/register': typeof RegisterRoute
+  '/shop': typeof ShopRoute
+  '/_app/messages': typeof AppMessagesRoute
+  '/_app/notifications': typeof AppNotificationsRoute
+  '/_app/profile': typeof AppProfileRoute
+  '/trace/$batchCode': typeof TraceBatchCodeRoute
+  '/trace/': typeof TraceIndexRoute
+  '/_app/admin/activity': typeof AppAdminActivityRoute
+  '/_app/admin/reports': typeof AppAdminReportsRoute
+  '/_app/admin/users': typeof AppAdminUsersRoute
+  '/_app/customer/alerts': typeof AppCustomerAlertsRoute
+  '/_app/customer/checkout': typeof AppCustomerCheckoutRoute
+  '/_app/customer/history': typeof AppCustomerHistoryRoute
+  '/_app/customer/orders': typeof AppCustomerOrdersRoute
+  '/_app/customer/preorder': typeof AppCustomerPreorderRoute
+  '/_app/msme/bulk': typeof AppMsmeBulkRoute
+  '/_app/msme/inquiry': typeof AppMsmeInquiryRoute
+  '/_app/prod/alerts': typeof AppProdAlertsRoute
+  '/_app/prod/inventory': typeof AppProdInventoryRoute
+  '/_app/prod/planner': typeof AppProdPlannerRoute
+  '/_app/prod/qr': typeof AppProdQrRoute
+  '/_app/staff/content': typeof AppStaffContentRoute
+  '/_app/staff/inquiries': typeof AppStaffInquiriesRoute
+  '/_app/staff/orders': typeof AppStaffOrdersRoute
+  '/_app/staff/pickup': typeof AppStaffPickupRoute
+  '/_app/staff/products': typeof AppStaffProductsRoute
+  '/_app/staff/reports': typeof AppStaffReportsRoute
+  '/_app/admin/': typeof AppAdminIndexRoute
+  '/_app/customer/': typeof AppCustomerIndexRoute
+  '/_app/msme/': typeof AppMsmeIndexRoute
+  '/_app/prod/': typeof AppProdIndexRoute
+  '/_app/staff/': typeof AppStaffIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/checkout'
+    | '/ideas'
+    | '/impact'
+    | '/journey'
+    | '/login'
+    | '/register'
+    | '/shop'
+    | '/messages'
+    | '/notifications'
+    | '/profile'
+    | '/trace/$batchCode'
+    | '/trace/'
+    | '/admin/activity'
+    | '/admin/reports'
+    | '/admin/users'
+    | '/customer/alerts'
+    | '/customer/checkout'
+    | '/customer/history'
+    | '/customer/orders'
+    | '/customer/preorder'
+    | '/msme/bulk'
+    | '/msme/inquiry'
+    | '/prod/alerts'
+    | '/prod/inventory'
+    | '/prod/planner'
+    | '/prod/qr'
+    | '/staff/content'
+    | '/staff/inquiries'
+    | '/staff/orders'
+    | '/staff/pickup'
+    | '/staff/products'
+    | '/staff/reports'
+    | '/admin/'
+    | '/customer/'
+    | '/msme/'
+    | '/prod/'
+    | '/staff/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/checkout'
+    | '/ideas'
+    | '/impact'
+    | '/journey'
+    | '/login'
+    | '/register'
+    | '/shop'
+    | '/messages'
+    | '/notifications'
+    | '/profile'
+    | '/trace/$batchCode'
+    | '/trace'
+    | '/admin/activity'
+    | '/admin/reports'
+    | '/admin/users'
+    | '/customer/alerts'
+    | '/customer/checkout'
+    | '/customer/history'
+    | '/customer/orders'
+    | '/customer/preorder'
+    | '/msme/bulk'
+    | '/msme/inquiry'
+    | '/prod/alerts'
+    | '/prod/inventory'
+    | '/prod/planner'
+    | '/prod/qr'
+    | '/staff/content'
+    | '/staff/inquiries'
+    | '/staff/orders'
+    | '/staff/pickup'
+    | '/staff/products'
+    | '/staff/reports'
+    | '/admin'
+    | '/customer'
+    | '/msme'
+    | '/prod'
+    | '/staff'
+  id:
+    | '__root__'
+    | '/'
+    | '/_app'
+    | '/checkout'
+    | '/ideas'
+    | '/impact'
+    | '/journey'
+    | '/login'
+    | '/register'
+    | '/shop'
+    | '/_app/messages'
+    | '/_app/notifications'
+    | '/_app/profile'
+    | '/trace/$batchCode'
+    | '/trace/'
+    | '/_app/admin/activity'
+    | '/_app/admin/reports'
+    | '/_app/admin/users'
+    | '/_app/customer/alerts'
+    | '/_app/customer/checkout'
+    | '/_app/customer/history'
+    | '/_app/customer/orders'
+    | '/_app/customer/preorder'
+    | '/_app/msme/bulk'
+    | '/_app/msme/inquiry'
+    | '/_app/prod/alerts'
+    | '/_app/prod/inventory'
+    | '/_app/prod/planner'
+    | '/_app/prod/qr'
+    | '/_app/staff/content'
+    | '/_app/staff/inquiries'
+    | '/_app/staff/orders'
+    | '/_app/staff/pickup'
+    | '/_app/staff/products'
+    | '/_app/staff/reports'
+    | '/_app/admin/'
+    | '/_app/customer/'
+    | '/_app/msme/'
+    | '/_app/prod/'
+    | '/_app/staff/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AppRoute: typeof AppRouteWithChildren
+  CheckoutRoute: typeof CheckoutRoute
+  IdeasRoute: typeof IdeasRoute
+  ImpactRoute: typeof ImpactRoute
+  JourneyRoute: typeof JourneyRoute
+  LoginRoute: typeof LoginRoute
+  RegisterRoute: typeof RegisterRoute
+  ShopRoute: typeof ShopRoute
+  TraceBatchCodeRoute: typeof TraceBatchCodeRoute
+  TraceIndexRoute: typeof TraceIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +513,351 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_app': {
+      id: '/_app'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/checkout': {
+      id: '/checkout'
+      path: '/checkout'
+      fullPath: '/checkout'
+      preLoaderRoute: typeof CheckoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ideas': {
+      id: '/ideas'
+      path: '/ideas'
+      fullPath: '/ideas'
+      preLoaderRoute: typeof IdeasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/impact': {
+      id: '/impact'
+      path: '/impact'
+      fullPath: '/impact'
+      preLoaderRoute: typeof ImpactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/journey': {
+      id: '/journey'
+      path: '/journey'
+      fullPath: '/journey'
+      preLoaderRoute: typeof JourneyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/register': {
+      id: '/register'
+      path: '/register'
+      fullPath: '/register'
+      preLoaderRoute: typeof RegisterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shop': {
+      id: '/shop'
+      path: '/shop'
+      fullPath: '/shop'
+      preLoaderRoute: typeof ShopRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_app/messages': {
+      id: '/_app/messages'
+      path: '/messages'
+      fullPath: '/messages'
+      preLoaderRoute: typeof AppMessagesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/notifications': {
+      id: '/_app/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof AppNotificationsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/profile': {
+      id: '/_app/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof AppProfileRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/trace/': {
+      id: '/trace/'
+      path: '/trace'
+      fullPath: '/trace/'
+      preLoaderRoute: typeof TraceIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/trace/$batchCode': {
+      id: '/trace/$batchCode'
+      path: '/trace/$batchCode'
+      fullPath: '/trace/$batchCode'
+      preLoaderRoute: typeof TraceBatchCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_app/admin/': {
+      id: '/_app/admin/'
+      path: '/admin'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AppAdminIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/admin/activity': {
+      id: '/_app/admin/activity'
+      path: '/admin/activity'
+      fullPath: '/admin/activity'
+      preLoaderRoute: typeof AppAdminActivityRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/admin/reports': {
+      id: '/_app/admin/reports'
+      path: '/admin/reports'
+      fullPath: '/admin/reports'
+      preLoaderRoute: typeof AppAdminReportsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/admin/users': {
+      id: '/_app/admin/users'
+      path: '/admin/users'
+      fullPath: '/admin/users'
+      preLoaderRoute: typeof AppAdminUsersRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/customer/': {
+      id: '/_app/customer/'
+      path: '/customer'
+      fullPath: '/customer/'
+      preLoaderRoute: typeof AppCustomerIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/customer/alerts': {
+      id: '/_app/customer/alerts'
+      path: '/customer/alerts'
+      fullPath: '/customer/alerts'
+      preLoaderRoute: typeof AppCustomerAlertsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/customer/checkout': {
+      id: '/_app/customer/checkout'
+      path: '/customer/checkout'
+      fullPath: '/customer/checkout'
+      preLoaderRoute: typeof AppCustomerCheckoutRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/customer/history': {
+      id: '/_app/customer/history'
+      path: '/customer/history'
+      fullPath: '/customer/history'
+      preLoaderRoute: typeof AppCustomerHistoryRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/customer/orders': {
+      id: '/_app/customer/orders'
+      path: '/customer/orders'
+      fullPath: '/customer/orders'
+      preLoaderRoute: typeof AppCustomerOrdersRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/customer/preorder': {
+      id: '/_app/customer/preorder'
+      path: '/customer/preorder'
+      fullPath: '/customer/preorder'
+      preLoaderRoute: typeof AppCustomerPreorderRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/msme/': {
+      id: '/_app/msme/'
+      path: '/msme'
+      fullPath: '/msme/'
+      preLoaderRoute: typeof AppMsmeIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/msme/bulk': {
+      id: '/_app/msme/bulk'
+      path: '/msme/bulk'
+      fullPath: '/msme/bulk'
+      preLoaderRoute: typeof AppMsmeBulkRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/msme/inquiry': {
+      id: '/_app/msme/inquiry'
+      path: '/msme/inquiry'
+      fullPath: '/msme/inquiry'
+      preLoaderRoute: typeof AppMsmeInquiryRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/prod/': {
+      id: '/_app/prod/'
+      path: '/prod'
+      fullPath: '/prod/'
+      preLoaderRoute: typeof AppProdIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/prod/alerts': {
+      id: '/_app/prod/alerts'
+      path: '/prod/alerts'
+      fullPath: '/prod/alerts'
+      preLoaderRoute: typeof AppProdAlertsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/prod/inventory': {
+      id: '/_app/prod/inventory'
+      path: '/prod/inventory'
+      fullPath: '/prod/inventory'
+      preLoaderRoute: typeof AppProdInventoryRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/prod/planner': {
+      id: '/_app/prod/planner'
+      path: '/prod/planner'
+      fullPath: '/prod/planner'
+      preLoaderRoute: typeof AppProdPlannerRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/prod/qr': {
+      id: '/_app/prod/qr'
+      path: '/prod/qr'
+      fullPath: '/prod/qr'
+      preLoaderRoute: typeof AppProdQrRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/staff/': {
+      id: '/_app/staff/'
+      path: '/staff'
+      fullPath: '/staff/'
+      preLoaderRoute: typeof AppStaffIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/staff/content': {
+      id: '/_app/staff/content'
+      path: '/staff/content'
+      fullPath: '/staff/content'
+      preLoaderRoute: typeof AppStaffContentRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/staff/inquiries': {
+      id: '/_app/staff/inquiries'
+      path: '/staff/inquiries'
+      fullPath: '/staff/inquiries'
+      preLoaderRoute: typeof AppStaffInquiriesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/staff/orders': {
+      id: '/_app/staff/orders'
+      path: '/staff/orders'
+      fullPath: '/staff/orders'
+      preLoaderRoute: typeof AppStaffOrdersRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/staff/pickup': {
+      id: '/_app/staff/pickup'
+      path: '/staff/pickup'
+      fullPath: '/staff/pickup'
+      preLoaderRoute: typeof AppStaffPickupRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/staff/products': {
+      id: '/_app/staff/products'
+      path: '/staff/products'
+      fullPath: '/staff/products'
+      preLoaderRoute: typeof AppStaffProductsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/staff/reports': {
+      id: '/_app/staff/reports'
+      path: '/staff/reports'
+      fullPath: '/staff/reports'
+      preLoaderRoute: typeof AppStaffReportsRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
+interface AppRouteChildren {
+  AppMessagesRoute: typeof AppMessagesRoute
+  AppNotificationsRoute: typeof AppNotificationsRoute
+  AppProfileRoute: typeof AppProfileRoute
+  AppAdminActivityRoute: typeof AppAdminActivityRoute
+  AppAdminReportsRoute: typeof AppAdminReportsRoute
+  AppAdminUsersRoute: typeof AppAdminUsersRoute
+  AppCustomerAlertsRoute: typeof AppCustomerAlertsRoute
+  AppCustomerCheckoutRoute: typeof AppCustomerCheckoutRoute
+  AppCustomerHistoryRoute: typeof AppCustomerHistoryRoute
+  AppCustomerOrdersRoute: typeof AppCustomerOrdersRoute
+  AppCustomerPreorderRoute: typeof AppCustomerPreorderRoute
+  AppMsmeBulkRoute: typeof AppMsmeBulkRoute
+  AppMsmeInquiryRoute: typeof AppMsmeInquiryRoute
+  AppProdAlertsRoute: typeof AppProdAlertsRoute
+  AppProdInventoryRoute: typeof AppProdInventoryRoute
+  AppProdPlannerRoute: typeof AppProdPlannerRoute
+  AppProdQrRoute: typeof AppProdQrRoute
+  AppStaffContentRoute: typeof AppStaffContentRoute
+  AppStaffInquiriesRoute: typeof AppStaffInquiriesRoute
+  AppStaffOrdersRoute: typeof AppStaffOrdersRoute
+  AppStaffPickupRoute: typeof AppStaffPickupRoute
+  AppStaffProductsRoute: typeof AppStaffProductsRoute
+  AppStaffReportsRoute: typeof AppStaffReportsRoute
+  AppAdminIndexRoute: typeof AppAdminIndexRoute
+  AppCustomerIndexRoute: typeof AppCustomerIndexRoute
+  AppMsmeIndexRoute: typeof AppMsmeIndexRoute
+  AppProdIndexRoute: typeof AppProdIndexRoute
+  AppStaffIndexRoute: typeof AppStaffIndexRoute
+}
+
+const AppRouteChildren: AppRouteChildren = {
+  AppMessagesRoute: AppMessagesRoute,
+  AppNotificationsRoute: AppNotificationsRoute,
+  AppProfileRoute: AppProfileRoute,
+  AppAdminActivityRoute: AppAdminActivityRoute,
+  AppAdminReportsRoute: AppAdminReportsRoute,
+  AppAdminUsersRoute: AppAdminUsersRoute,
+  AppCustomerAlertsRoute: AppCustomerAlertsRoute,
+  AppCustomerCheckoutRoute: AppCustomerCheckoutRoute,
+  AppCustomerHistoryRoute: AppCustomerHistoryRoute,
+  AppCustomerOrdersRoute: AppCustomerOrdersRoute,
+  AppCustomerPreorderRoute: AppCustomerPreorderRoute,
+  AppMsmeBulkRoute: AppMsmeBulkRoute,
+  AppMsmeInquiryRoute: AppMsmeInquiryRoute,
+  AppProdAlertsRoute: AppProdAlertsRoute,
+  AppProdInventoryRoute: AppProdInventoryRoute,
+  AppProdPlannerRoute: AppProdPlannerRoute,
+  AppProdQrRoute: AppProdQrRoute,
+  AppStaffContentRoute: AppStaffContentRoute,
+  AppStaffInquiriesRoute: AppStaffInquiriesRoute,
+  AppStaffOrdersRoute: AppStaffOrdersRoute,
+  AppStaffPickupRoute: AppStaffPickupRoute,
+  AppStaffProductsRoute: AppStaffProductsRoute,
+  AppStaffReportsRoute: AppStaffReportsRoute,
+  AppAdminIndexRoute: AppAdminIndexRoute,
+  AppCustomerIndexRoute: AppCustomerIndexRoute,
+  AppMsmeIndexRoute: AppMsmeIndexRoute,
+  AppProdIndexRoute: AppProdIndexRoute,
+  AppStaffIndexRoute: AppStaffIndexRoute,
+}
+
+const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AppRoute: AppRouteWithChildren,
+  CheckoutRoute: CheckoutRoute,
+  IdeasRoute: IdeasRoute,
+  ImpactRoute: ImpactRoute,
+  JourneyRoute: JourneyRoute,
+  LoginRoute: LoginRoute,
+  RegisterRoute: RegisterRoute,
+  ShopRoute: ShopRoute,
+  TraceBatchCodeRoute: TraceBatchCodeRoute,
+  TraceIndexRoute: TraceIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

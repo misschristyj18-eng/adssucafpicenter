@@ -1,23 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
+import Home from "@/components/pages/Home";
+import { PublicLayout, VisitorOnly } from "@/components/app/Layouts";
+import { seo } from "@/lib/seo";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
-  component: Index,
+  head: () => seo("From local farms to your table", "Shop locally sourced CAFPI snacks and food products from Agusan del Sur State University, with every batch traceable to local farmers."),
+  component: Page,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
-  return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
-  );
+function Page() {
+  return <VisitorOnly><PublicLayout><Home /></PublicLayout></VisitorOnly>;
 }

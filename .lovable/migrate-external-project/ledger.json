@@ -1,0 +1,17 @@
+{
+  "source": "code-archive: adssu-business-center_1.zip (React/Vite + Express + Prisma + Neon Postgres + Vercel)",
+  "capabilities": [
+    {"capability": "code", "source": "client/src (22 pages) + server/ controllers", "outcome": "rebuilt as TanStack Start routes + Lovable Cloud database functions", "status": "verified", "next_action": "none"},
+    {"capability": "schema", "source": "server/prisma/schema.prisma (15 models)", "outcome": "Lovable Cloud Postgres with RLS and grants", "status": "verified", "next_action": "none"},
+    {"capability": "records", "source": "README states all data is sample/synthetic (server/seedData.js)", "outcome": "demo catalog, batches, orders, inquiries, ideas, reviews recreated", "status": "verified", "next_action": "import real records only if the user supplies an export"},
+    {"capability": "auth identities", "source": "User table with bcrypt passwords + custom JWT", "outcome": "Lovable Cloud email/password + Google; six demo accounts recreated with a stronger password", "status": "verified", "next_action": "import real users only if the user supplies an export"},
+    {"capability": "authorization", "source": "roles ADMIN/STAFF/PROD_STAFF/CUSTOMER/MSME", "outcome": "user_roles + has_role + RLS + security definer functions; route guards per role", "status": "verified", "next_action": "none"},
+    {"capability": "uploaded file bytes", "source": "logo, hero, product photos", "outcome": "served from Lovable assets", "status": "verified", "next_action": "none"},
+    {"capability": "reports (PDF/Excel)", "source": "pdfkit + exceljs on server", "outcome": "generated in the browser (jspdf + write-excel-file)", "status": "verified", "next_action": "none"},
+    {"capability": "notifications + chat + activity log", "source": "notify.js, chatController, activity.js", "outcome": "database functions + polling", "status": "verified", "next_action": "none"},
+    {"capability": "public endpoints", "source": "/api/* used only by own frontend; /api/setup/seed", "outcome": "replaced by in-app data access; seed endpoint not needed", "status": "verified", "next_action": "none"},
+    {"capability": "secrets", "source": "DATABASE_URL, JWT_SECRET, SETUP_KEY, CLIENT_URL", "outcome": "not needed", "status": "verified", "next_action": "none"},
+    {"capability": "cutover", "source": "Vercel deployment", "outcome": "publish on Lovable", "status": "pending", "next_action": "user publishes"},
+    {"capability": "verification", "source": "TESTING.md", "outcome": "home, trace, customer order, staff reports + pickup release, production batch/QR, admin user create/delete, MSME chat + bulk request checked in browser; test records removed", "status": "verified", "next_action": "none"}
+  ]
+}

@@ -1,0 +1,121 @@
+import { useState, type ReactNode } from "react";
+import { Link } from "@tanstack/react-router";
+import { cn } from "@/lib/utils";
+import Icon from "./Icon";
+import BackButton from "./BackButton";
+
+export { peso } from "@/lib/format";
+
+const colors: Record<string, string> = {
+  PENDING: "bg-warning-soft text-warning", PROCESSING: "bg-info-soft text-info", READY: "bg-success-soft text-success",
+  COMPLETED: "bg-secondary text-muted-foreground", REVIEWED: "bg-info-soft text-info", REPLIED: "bg-success-soft text-success",
+  PRE_ORDER: "bg-special-soft text-special", REGULAR: "bg-secondary text-muted-foreground",
+};
+export const Badge = ({ value }: { value: string }) => (
+  <span className={cn("rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap", colors[value] || "bg-secondary")}>{String(value).replace("_", " ")}</span>
+);
+
+export const Page = ({ title, subtitle, children, action, icon = "leaf", back }: { title: ReactNode; subtitle?: ReactNode; children?: ReactNode; action?: ReactNode; icon?: string; back?: boolean }) => (
+  <div className="animate-fade-in space-y-5">
+    {back && <BackButton className="-ml-3" />}
+    <div className="flex flex-wrap items-end justify-between gap-2">
+      <div className="flex items-center gap-3">
+        <Icon name={icon} circle size={36} />
+        <div>
+          <h1 className="text-xl font-semibold text-forest md:text-2xl">{title}</h1>
+          {subtitle && <p className="text-xs text-muted-foreground">{subtitle}</p>}
+        </div>
+      </div>
+      {action}
+    </div>
+    {children}
+  </div>
+);
+
+export const Table = ({ head, children }: { head: string[]; children: ReactNode }) => (
+  <div className="w-full max-w-full overflow-x-auto rounded-xl border border-border bg-card shadow-sm">
+    <table className="w-full min-w-[34rem] divide-y divide-border">
+      <thead className="bg-muted"><tr>{head.map((h, i) => <th key={h + i} className="th">{h}</th>)}</tr></thead>
+      <tbody className="divide-y divide-border">{children}</tbody>
+    </table>
+  </div>
+);
+
+export const Empty = ({ text = "Nothing here yet." }: { text?: string }) => (
+  <div className="card flex flex-col items-center gap-2 py-6 text-center text-muted-foreground"><Icon name="leaf" circle size={36} />{text}</div>
+);
+
+// Summary card. With `to` it becomes a clickable link. Text wraps instead of being cut off.
+export const Stat = ({ label, value, icon = "chart", to, search }: { label: string; value?: ReactNode; icon?: string; to?: string; search?: Record<string, string> }) => {
+  const body = (
+    <div className="flex flex-col gap-1.5 md:flex-row md:items-center md:gap-3">
+      <Icon name={icon} circle size={32} className="md:h-10! md:w-10!" />
+      <div className="min-w-0">
+        <p className="text-sm leading-tight text-muted-foreground">{label}</p>
+        <p className={cn("whitespace-nowrap font-semibold leading-snug text-forest", typeof value === "number" ? "text-xl" : "text-lg md:text-xl")}>{value ?? "-"}</p>
+      </div>
+    </div>
+  );
+  const cls = "card p-4! md:p-5! lift";
+  return to ? (
+    <Link to={to as "/"} search={search as never} className={cn(cls, "block cursor-pointer focus-visible:ring-2 focus-visible:ring-forest")}>{body}</Link>
+  ) : <div className={cls}>{body}</div>;
+};
+
+// Product picture with a friendly fallback when the image file is missing
+export function ProductImg({ src, alt, className = "" }: { src?: string | null; alt: string; className?: string }) {
+  const [bad, setBad] = useState(false);
+  return bad || !src ? (
+    <div className={cn("flex items-center justify-center bg-secondary", className)}><Icon name="leaf" circle size={44} /></div>
+  ) : (
+    <img src={src} alt={alt} loading="lazy" onError={() => setBad(true)} className={cn("object-cover", className)} />
+  );
+}
+
+export const Msg = ({ text, error }: { text?: string; error?: boolean }) =>
+  text ? <p className={cn("rounded-lg px-3 py-2 text-xs", error ? "bg-danger-soft text-danger" : "bg-success-soft text-success")}>{text}</p> : null;
+
+export const Stars = ({ value = 0, size = 14 }: { value?: number; size?: number }) => (
+  <span className="inline-flex items-center gap-0.5 text-gold" aria-label={`${Math.round(value)} out of 5 stars`}>
+    {[1, 2, 3, 4, 5].map((n) => (
+      <svg key={n} width={size} height={size} viewBox="0 0 24 24" fill={n <= Math.round(value) ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.5 2.9 1-6.1L3.2 9.5l6.1-.9z" /></svg>
+    ))}
+  </span>
+);
+
+export const StatusTag = ({ status }: { status: string }) => {
+  const ready = status === "MARKET_READY";
+  const label = ({ MARKET_READY: "Market-Ready", PILOT: "Pilot Batch", RESEARCH: "Under Research" } as Record<string, string>)[status] || "Market-Ready";
+  return (
+    <span className={cn("inline-block w-max whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium border", ready ? "bg-success-soft text-success border-success/20" : "bg-warning-soft text-warning border-warning/25")}>{label}</span>
+  );
+};
+
+// One modal used everywhere: bottom sheet on phones, centered dialog on larger screens
+export function Modal({ title, onClose, children, wide }: { title: ReactNode; onClose: () => void; children: ReactNode; wide?: boolean }) {
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-overlay md:items-center md:p-4" onClick={onClose} role="dialog" aria-modal="true">
+      <div className={cn("max-h-[92vh] w-full overflow-y-auto rounded-t-2xl bg-card p-4 shadow-xl md:rounded-2xl", wide ? "max-w-3xl" : "max-w-lg")} onClick={(e) => e.stopPropagation()}>
+        <div className="mb-3 flex items-start justify-between gap-2">
+          <h2 className="text-lg font-semibold text-forest">{title}</h2>
+          <button onClick={onClose} aria-label="Close" className="rounded p-1 hover:bg-secondary"><Icon name="close" size={20} /></button>
+        </div>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+export function Tabs<T extends string>({ value, onChange, options }: { value: T; onChange: (v: T) => void; options: [T, string][] }) {
+  return (
+    <div className="inline-flex rounded-lg bg-secondary p-1">
+      {options.map(([v, label]) => (
+        <button key={v} onClick={() => onChange(v)} className={cn("rounded-md px-3 py-1 text-xs font-medium transition", value === v ? "bg-card text-forest shadow-sm" : "text-muted-foreground hover:text-foreground")}>{label}</button>
+      ))}
+    </div>
+  );
+}
+
+export const DemoTag = () => <span className="rounded bg-warning-soft px-1.5 py-0.5 text-[10px] font-medium uppercase text-warning">Demo</span>;
+
+export const Loading = ({ text = "Loading..." }: { text?: string }) => <p className="text-muted-foreground">{text}</p>;
