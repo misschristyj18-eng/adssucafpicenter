@@ -35,3 +35,4 @@ use the editor.
 - Roles live only in `public.user_roles` and are checked with `has_role`; why: prevents privilege escalation via profile edits.
 - Pages live in `src/components/pages/`, routes in `src/routes/` stay thin wrappers; why: keeps role layouts and guards in one place.
 - PDF/Excel reports are generated in the browser (`src/lib/reports.ts`); why: the server runtime is a Worker without Node file libraries.
+- Pure business rules shared by pages (page access, pre-order meter, order-again) live in `src/lib/rules.ts` with tests in `src/lib/rules.test.ts`; why: keeps user-facing rules testable without rendering pages.

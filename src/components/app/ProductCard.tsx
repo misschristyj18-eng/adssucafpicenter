@@ -12,7 +12,7 @@ export default function ProductCard({ product: p, onView, onAction, actionLabel 
   return (
     <article className="lift flex h-full flex-col overflow-hidden rounded-xl bg-card shadow-sm ring-1 ring-border">
       <button type="button" onClick={() => onView(p)} className="block shrink-0" aria-label={`View ${p.name}`}>
-        <ProductImg src={p.imageUrl} alt={p.name} className="h-48 w-full rounded-t-xl object-cover" />
+        <ProductImg src={p.imageUrl} alt={p.name} className="h-48 w-full rounded-t-xl border-b border-border" />
       </button>
       <div className="flex flex-1 flex-col gap-2 p-3">
         <StatusTag status={p.status} />

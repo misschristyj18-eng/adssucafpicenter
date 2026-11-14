@@ -48,6 +48,7 @@ import { Route as AppStaffOrdersRouteImport } from './routes/_app.staff.orders'
 import { Route as AppStaffPickupRouteImport } from './routes/_app.staff.pickup'
 import { Route as AppStaffProductsRouteImport } from './routes/_app.staff.products'
 import { Route as AppStaffReportsRouteImport } from './routes/_app.staff.reports'
+import { Route as AppCustomerReceiptCodeRouteImport } from './routes/_app.customer.receipt.$code'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -243,6 +244,11 @@ const AppStaffReportsRoute = AppStaffReportsRouteImport.update({
   path: '/staff/reports',
   getParentRoute: () => AppRoute,
 } as any)
+const AppCustomerReceiptCodeRoute = AppCustomerReceiptCodeRouteImport.update({
+  id: '/customer/receipt/$code',
+  path: '/customer/receipt/$code',
+  getParentRoute: () => AppRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -283,6 +289,7 @@ export interface FileRoutesByFullPath {
   '/msme/': typeof AppMsmeIndexRoute
   '/prod/': typeof AppProdIndexRoute
   '/staff/': typeof AppStaffIndexRoute
+  '/customer/receipt/$code': typeof AppCustomerReceiptCodeRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -323,6 +330,7 @@ export interface FileRoutesByTo {
   '/msme': typeof AppMsmeIndexRoute
   '/prod': typeof AppProdIndexRoute
   '/staff': typeof AppStaffIndexRoute
+  '/customer/receipt/$code': typeof AppCustomerReceiptCodeRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -365,6 +373,7 @@ export interface FileRoutesById {
   '/_app/msme/': typeof AppMsmeIndexRoute
   '/_app/prod/': typeof AppProdIndexRoute
   '/_app/staff/': typeof AppStaffIndexRoute
+  '/_app/customer/receipt/$code': typeof AppCustomerReceiptCodeRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -407,6 +416,7 @@ export interface FileRouteTypes {
     | '/msme/'
     | '/prod/'
     | '/staff/'
+    | '/customer/receipt/$code'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -447,6 +457,7 @@ export interface FileRouteTypes {
     | '/msme'
     | '/prod'
     | '/staff'
+    | '/customer/receipt/$code'
   id:
     | '__root__'
     | '/'
@@ -488,6 +499,7 @@ export interface FileRouteTypes {
     | '/_app/msme/'
     | '/_app/prod/'
     | '/_app/staff/'
+    | '/_app/customer/receipt/$code'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -779,6 +791,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppStaffReportsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/customer/receipt/$code': {
+      id: '/_app/customer/receipt/$code'
+      path: '/customer/receipt/$code'
+      fullPath: '/customer/receipt/$code'
+      preLoaderRoute: typeof AppCustomerReceiptCodeRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
@@ -811,6 +830,7 @@ interface AppRouteChildren {
   AppMsmeIndexRoute: typeof AppMsmeIndexRoute
   AppProdIndexRoute: typeof AppProdIndexRoute
   AppStaffIndexRoute: typeof AppStaffIndexRoute
+  AppCustomerReceiptCodeRoute: typeof AppCustomerReceiptCodeRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
@@ -842,6 +862,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppMsmeIndexRoute: AppMsmeIndexRoute,
   AppProdIndexRoute: AppProdIndexRoute,
   AppStaffIndexRoute: AppStaffIndexRoute,
+  AppCustomerReceiptCodeRoute: AppCustomerReceiptCodeRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

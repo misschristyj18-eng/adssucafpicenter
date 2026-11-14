@@ -28,7 +28,7 @@ export function PreOrderPlanner() {
     <Page icon="clipboard" title="Pre-Order Production Planner" subtitle="See how many packs to produce, then allocate pre-orders to batches.">
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-6">
         {!totals.length && <div className="col-span-full"><Empty text="No open pre-orders." /></div>}
-        {totals.map(([name, qty]) => <Stat key={name} icon="box" label={`${name} – to produce`} value={`${qty} pcs`} />)}
+        {totals.map(([name, qty]) => <Stat key={name} icon="box" label={`${name} – to produce`} value={`${qty} pcs`} to="/prod/qr" />)}
       </div>
       <Msg text={err} error />
       {orders.length > 0 && (

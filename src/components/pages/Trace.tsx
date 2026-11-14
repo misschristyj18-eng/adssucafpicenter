@@ -5,7 +5,8 @@ import { getBatchByCode } from "@/lib/api";
 import { useProducts } from "@/lib/hooks";
 import JourneyTimeline from "@/components/app/JourneyTimeline";
 import FreshnessCountdown from "@/components/app/FreshnessCountdown";
-import { Page, ProductImg, Msg, peso } from "@/components/app/ui";
+import { Page, ProductImg, Msg, Banner, peso } from "@/components/app/ui";
+import Icon from "@/components/app/Icon";
 
 // Public page: the QR code on the package opens /trace/CODE
 export default function Trace({ code }: { code?: string }) {
@@ -18,16 +19,17 @@ export default function Trace({ code }: { code?: string }) {
 
   return (
     <Page back icon="qr" title="Trace a Batch" subtitle="Scan the QR code on the package, or type the batch code below.">
+      <Banner><Icon name="qr" size={18} className="shrink-0" /><span>Scan to see how your food was made.</span></Banner>
       <form className="card flex gap-2" onSubmit={(e) => { e.preventDefault(); if (input.trim()) nav({ to: "/trace/$batchCode", params: { batchCode: input.trim() } }); }}>
         <input className="input" placeholder="e.g. CCM-DEMO-001" value={input} onChange={(e) => setInput(e.target.value)} aria-label="Batch code" maxLength={40} />
-        <button className="btn-gold">Trace</button>
+        <button className="btn-gold shrink-0">Trace</button>
       </form>
       <Msg text={error ? (error as Error).message : ""} error />
       {batch?.product && (
         <div className="grid gap-4 md:grid-cols-2">
           <div className="card space-y-3">
             <div className="flex gap-3">
-              <ProductImg src={batch.product.imageUrl} alt={batch.product.name} className="h-24 w-24 rounded-lg" />
+              <ProductImg src={batch.product.imageUrl} alt={batch.product.name} className="h-24 w-24 shrink-0 rounded-lg border border-border p-1" />
               <div>
                 <h2 className="text-base font-semibold text-forest">{batch.product.name}</h2>
                 <p className="text-xs text-muted-foreground">Batch code: <b>{batch.batchCode}</b></p>
@@ -49,7 +51,7 @@ export default function Trace({ code }: { code?: string }) {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 md:gap-6">
             {recs.map((p) => (
               <Link key={p.id} to="/shop" search={{ product: p.id }} className="card lift overflow-hidden p-0!">
-                <ProductImg src={p.imageUrl} alt={p.name} className="h-36 w-full object-cover" />
+                <ProductImg src={p.imageUrl} alt={p.name} className="h-48 w-full border-b border-border" />
                 <div className="space-y-1 p-4"><p className="text-base font-medium leading-snug">{p.name}</p><p className="text-lg font-semibold text-forest">{peso(p.price)}</p></div>
               </Link>
             ))}

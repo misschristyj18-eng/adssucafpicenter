@@ -384,6 +384,8 @@ export type Database = {
           customer_id: string
           customer_name: string
           id: number
+          payment_method: string
+          payment_status: string
           product_id: number
           quantity: number
           status: Database["public"]["Enums"]["order_status"]
@@ -397,6 +399,8 @@ export type Database = {
           customer_id: string
           customer_name?: string
           id?: number
+          payment_method?: string
+          payment_status?: string
           product_id: number
           quantity: number
           status?: Database["public"]["Enums"]["order_status"]
@@ -410,6 +414,8 @@ export type Database = {
           customer_id?: string
           customer_name?: string
           id?: number
+          payment_method?: string
+          payment_status?: string
           product_id?: number
           quantity?: number
           status?: Database["public"]["Enums"]["order_status"]
@@ -444,11 +450,13 @@ export type Database = {
           category: string
           created_at: string
           description: string
+          farmer_source: string | null
           featured: boolean
           gallery: string[]
           id: number
           image_url: string | null
           name: string
+          preorder_goal: number
           price: number
           shelf_life_days: number
           source_location: string | null
@@ -460,11 +468,13 @@ export type Database = {
           category: string
           created_at?: string
           description?: string
+          farmer_source?: string | null
           featured?: boolean
           gallery?: string[]
           id?: number
           image_url?: string | null
           name: string
+          preorder_goal?: number
           price: number
           shelf_life_days?: number
           source_location?: string | null
@@ -476,11 +486,13 @@ export type Database = {
           category?: string
           created_at?: string
           description?: string
+          farmer_source?: string | null
           featured?: boolean
           gallery?: string[]
           id?: number
           image_url?: string | null
           name?: string
+          preorder_goal?: number
           price?: number
           shelf_life_days?: number
           source_location?: string | null
@@ -681,6 +693,7 @@ export type Database = {
       create_order: {
         Args: {
           p_items: Json
+          p_payment_method?: string
           p_type?: Database["public"]["Enums"]["order_type"]
         }
         Returns: string
@@ -747,6 +760,13 @@ export type Database = {
       log_login: { Args: never; Returns: undefined }
       mark_thread_read: { Args: { p_other: string }; Returns: undefined }
       my_role: { Args: never; Returns: Database["public"]["Enums"]["app_role"] }
+      preorder_counts: {
+        Args: never
+        Returns: {
+          product_id: number
+          qty: number
+        }[]
+      }
       product_popularity: {
         Args: never
         Returns: {

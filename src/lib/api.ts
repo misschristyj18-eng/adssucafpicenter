@@ -1,7 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import type {
   Activity, AlertConfig, Announcement, AppUser, Batch, ChatContact, ChatMessage, Idea, Impact, Inquiry, Notification,
-  Order, OrderStatus, OrderType, Product, Review, Role, SiteSettings, InquiryStatus, JourneyStep,
+  Order, OrderStatus, OrderType, PaymentMethod, Product, Review, Role, SiteSettings, InquiryStatus, JourneyStep,
 } from "./types";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -32,12 +32,13 @@ export const mapBatch = (b: Row): Batch => ({
   id: b.id, productId: b.product_id, batchCode: b.batch_code, mfgDate: b.mfg_date, expDate: b.exp_date, qrUrl: b.qr_url, quantity: b.quantity,
   product: b.product ? mapProduct(b.product) : undefined,
 });
-export function mapProduct(p: Row, popularity = 0): Product {
+export function mapProduct(p: Row, popularity = 0, preorders = 0): Product {
   const batches = ((p.batches || []) as Row[]).map(mapBatch).sort((a, b) => +new Date(b.expDate) - +new Date(a.expDate)).slice(0, 1);
   return {
     id: p.id, name: p.name, description: p.description ?? "", price: Number(p.price), shelfLifeDays: p.shelf_life_days, imageUrl: p.image_url,
     category: p.category, status: p.status, stock: p.stock, sourceMaterial: p.source_material, sourceLocation: p.source_location,
     featured: !!p.featured, gallery: p.gallery || [],
+    farmerSource: p.farmer_source ?? null, preorderGoal: p.preorder_goal ?? 100, preorders,
     steps: ((p.steps || []) as Row[]).map(mapStep).sort((a, b) => a.stepNumber - b.stepNumber),
     batches, reviews: p.reviews || [], popularity,
   };
@@ -45,6 +46,7 @@ export function mapProduct(p: Row, popularity = 0): Product {
 const mapOrder = (o: Row): Order => ({
   id: o.id, customerId: o.customer_id, customerName: o.customer_name, productId: o.product_id, quantity: o.quantity, code: o.code,
   type: o.type, status: o.status, batchId: o.batch_id, createdAt: o.created_at, completedAt: o.completed_at,
+  paymentMethod: o.payment_method === "GCash" ? "GCash" : "Cash", paymentStatus: o.payment_status === "Paid" ? "Paid" : "Pending",
   product: mapProduct(o.product || {}), batch: o.batch ? { batchCode: o.batch.batch_code } : null,
   customer: o.customer ? { name: o.customer.name, email: o.customer.email } : o.customer_name ? { name: o.customer_name, email: "" } : null,
 });
@@ -55,12 +57,14 @@ const mapInquiry = (i: Row): Inquiry => ({
 
 /* ---------- Catalog ---------- */
 export async function getProducts(): Promise<Product[]> {
-  const [rows, pop] = await Promise.all([
+  const [rows, pop, pre] = await Promise.all([
     run<Row[]>(supabase.from("products").select("*, steps:journey_steps(*), batches(*), reviews(rating)").order("id")),
     rpc<{ product_id: number; qty: number }[]>("product_popularity"),
+    rpc<{ product_id: number; qty: number }[]>("preorder_counts"),
   ]);
   const m = Object.fromEntries((pop || []).map((x) => [x.product_id, Number(x.qty)]));
-  return rows.map((p) => mapProduct(p, m[p.id] || 0));
+  const pm = Object.fromEntries((pre || []).map((x) => [x.product_id, Number(x.qty)]));
+  return rows.map((p) => mapProduct(p, m[p.id] || 0, pm[p.id] || 0));
 }
 export const saveProduct = (id: number | null, data: Row) => rpc<number>("save_product", { p_id: id, p: data });
 export const deleteProduct = (id: number) => rpc("delete_product", { p_id: id });
@@ -107,8 +111,8 @@ export async function getAllOrders(): Promise<Order[]> {
 export async function getPreOrders(): Promise<Order[]> {
   return (await run<Row[]>(supabase.from("orders").select("*, product:products(*)").eq("type", "PRE_ORDER").order("created_at", { ascending: false }))).map(mapOrder);
 }
-export const createOrder = (items: { productId: number; quantity: number }[], type: OrderType) =>
-  rpc<string>("create_order", { p_items: items, p_type: type });
+export const createOrder = (items: { productId: number; quantity: number }[], type: OrderType, paymentMethod: PaymentMethod = "Cash") =>
+  rpc<string>("create_order", { p_items: items, p_type: type, p_payment_method: paymentMethod });
 export const cancelOrder = (id: number) => rpc("cancel_order", { p_order_id: id });
 export const updateOrderStatus = (id: number, status: OrderStatus) => rpc("update_order_status", { p_order_id: id, p_status: status });
 export const completeByCode = (code: string) => rpc("complete_by_code", { p_code: code });

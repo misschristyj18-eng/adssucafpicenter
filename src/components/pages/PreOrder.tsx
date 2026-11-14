@@ -47,7 +47,7 @@ export default function PreOrder() {
             return (
               <label key={p.id} className={cn("flex cursor-pointer items-center gap-3 rounded-xl border-2 bg-card p-3 transition", on ? "border-forest bg-success-soft shadow-sm" : "border-border hover:border-input")}>
                 <input type="radio" name="product" value={p.id} checked={on} onChange={() => setSel(String(p.id))} className="h-4 w-4 shrink-0 accent-forest" />
-                <ProductImg src={p.imageUrl} alt={p.name} className="h-16 w-16 shrink-0 rounded object-cover" />
+                <ProductImg src={p.imageUrl} alt={p.name} className="h-16 w-16 shrink-0 rounded border border-border p-1" />
                 <span className="min-w-0 space-y-1">
                   <span className="block text-sm font-medium leading-snug">{p.name}</span>
                   <span className="block text-sm font-semibold text-forest">{peso(p.price)}</span>
@@ -72,7 +72,7 @@ export default function PreOrder() {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             {recommended.map((p) => (
               <div key={p.id} className="card flex flex-col gap-2 p-3!">
-                <ProductImg src={p.imageUrl} alt={p.name} className="h-36 w-full rounded object-cover" />
+                <ProductImg src={p.imageUrl} alt={p.name} className="h-48 w-full rounded border border-border" />
                 <p className="text-sm font-medium leading-snug">{p.name}</p>
                 <p className="text-base font-semibold text-forest">{peso(p.price)}</p>
                 <button type="button" className="btn-green mt-auto w-full" onClick={() => pick(p.id)}>Pre-order</button>

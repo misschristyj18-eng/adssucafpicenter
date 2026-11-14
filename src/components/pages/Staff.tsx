@@ -6,7 +6,8 @@ import { isLow } from "@/lib/analytics";
 import { useProducts } from "@/lib/hooks";
 import type { InquiryStatus, Order, OrderStatus, Product } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { Page, Table, Badge, Empty, Msg, StatusTag, peso } from "@/components/app/ui";
+import { Page, Table, Badge, Empty, Msg, StatusTag, PayTag, peso } from "@/components/app/ui";
+import Icon from "@/components/app/Icon";
 import SalesDashboard from "@/components/app/SalesDashboard";
 import OrderDetailModal, { FLOW } from "@/components/app/OrderDetailModal";
 import InquiryDetailModal from "@/components/app/InquiryDetailModal";
@@ -37,10 +38,10 @@ export function ManageOrders() {
       </div>
       <Msg text={err} error />
       {!shown.length ? <Empty text="No orders match this filter." /> : (
-        <Table head={["Code", "Customer", "Product", "Qty", "Type", "Status"]}>
+        <Table head={["Code", "Customer", "Product", "Qty", "Type", "Payment", "Status"]}>
           {shown.map((o) => (
             <tr key={o.id} className="cursor-pointer transition hover:bg-muted" onClick={() => setOpen(o.code)}>
-              <td className="td font-medium">{o.code}</td><td className="td">{o.customer?.name}</td><td className="td">{o.product.name}</td><td className="td">{o.quantity}</td><td className="td"><Badge value={o.type} /></td>
+              <td className="td font-medium">{o.code}</td><td className="td">{o.customer?.name}</td><td className="td">{o.product.name}</td><td className="td">{o.quantity}</td><td className="td"><Badge value={o.type} /></td><td className="td"><PayTag method={o.paymentMethod} status={o.paymentStatus} /></td>
               <td className="td" onClick={(e) => e.stopPropagation()}><select className="input w-auto! py-1!" value={o.status} onChange={(e) => setStatus(o.id, e.target.value as OrderStatus)} aria-label={`Status of ${o.code}`}>{FLOW.map((s) => <option key={s}>{s}</option>)}</select></td>
             </tr>
           ))}
@@ -80,8 +81,12 @@ export function InquiryDesk() {
 export function StaffDashboard() {
   const { data: inq = [] } = useInquiries();
   return (
-    <Page icon="dashboard" title="Business Center Dashboard" subtitle="Live sales, inventory, and order activity. Tap a card to open details."
-      action={<div className="flex flex-wrap gap-2"><Link className="btn-green px-3 py-1.5 text-xs" to="/staff/orders">Manage Orders</Link><Link className="btn-ghost px-3 py-1.5 text-xs" to="/staff/pickup">Verify Pickup</Link></div>}>
+    <Page icon="dashboard" title="Business Center Dashboard" subtitle="Live sales, inventory, and order activity. Tap a card to open details.">
+      <nav aria-label="Quick actions" className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <Link className="btn-gold justify-start px-4 py-3" to="/staff/pickup"><Icon name="check" size={18} />Verify Pickup</Link>
+        <Link className="btn-green justify-start px-4 py-3" to="/staff/products"><Icon name="box" size={18} />Manage Products</Link>
+        <Link className="btn-ghost justify-start px-4 py-3" to="/staff/inquiries"><Icon name="mail" size={18} />View Inquiries</Link>
+      </nav>
       <SalesDashboard />
       <div>
         <div className="mb-2 flex items-center justify-between"><h3 className="text-sm font-semibold text-forest">Latest inquiries</h3><Link to="/staff/inquiries" className="text-xs text-forest underline">Open Inquiry Desk</Link></div>
@@ -104,9 +109,9 @@ export function VerifyPickup() {
   const [selected, setSelected] = useState("");
   const [msg, setMsg] = useState({ text: "", error: false });
   // One entry per pickup code (a checkout can contain several products)
-  type Group = { code: string; customer: string; items: Order[]; total: number; status: OrderStatus };
+  type Group = { code: string; customer: string; items: Order[]; total: number; status: OrderStatus; paid: boolean; method: string };
   const groups = Object.values(orders.reduce<Record<string, Group>>((m, o) => {
-    const g = (m[o.code] ||= { code: o.code, customer: o.customer?.name || o.customerName, items: [], total: 0, status: o.status });
+    const g = (m[o.code] ||= { code: o.code, customer: o.customer?.name || o.customerName, items: [], total: 0, status: o.status, paid: o.paymentStatus === "Paid", method: o.paymentMethod });
     g.items.push(o); g.total += o.product.price * o.quantity; if (o.status === "PENDING") g.status = "PENDING";
     return m;
   }, {}));
@@ -114,12 +119,12 @@ export function VerifyPickup() {
   const shown = groups.filter((g) => !term || g.code.toLowerCase().includes(term) || g.customer.toLowerCase().includes(term) || g.items.some((o) => o.product.name.toLowerCase().includes(term)));
   const current = groups.find((g) => g.code === selected);
   const release = async () => {
-    if (!current || !confirm(`Release order ${current.code} to ${current.customer}? Make sure payment was received.`)) return;
+    if (!current || !confirm(`Release order ${current.code} to ${current.customer}?${current.paid ? "" : " Make sure cash payment was received."}`)) return;
     try { await completeByCode(current.code); setMsg({ text: `Order ${current.code} released and marked completed.`, error: false }); setSelected(""); refetch(); qc.invalidateQueries({ queryKey: ["orders"] }); }
     catch (x) { setMsg({ text: errMsg(x), error: true }); }
   };
   return (
-    <Page icon="check" title="Verify Pickup" subtitle="Pick a pending or ready order, check the items, then release it.">
+    <Page back icon="check" title="Verify Pickup" subtitle="Pick a pending or ready order, check the items, then release it.">
       <div className="card space-y-3">
         <label className="block text-sm text-muted-foreground">Choose an order
           <select className="input mt-1" value={selected} onChange={(e) => setSelected(e.target.value)}>
@@ -130,34 +135,35 @@ export function VerifyPickup() {
         <input className="input" placeholder="Filter the list below (optional): code, customer, or product" aria-label="Filter orders" value={q} onChange={(e) => setQ(e.target.value)} />
       </div>
       <Msg {...msg} />
-      <div className="grid gap-4 lg:grid-cols-5">
-        <div className="space-y-2 lg:col-span-3">
+      <div className="grid w-full min-w-0 grid-cols-1 gap-4 lg:grid-cols-5">
+        <div className="flex min-w-0 flex-col gap-2 overflow-hidden lg:col-span-3">
           <h3 className="text-sm font-semibold text-forest">Waiting for pickup ({shown.length})</h3>
           {!shown.length ? <Empty text={groups.length ? "No orders match your filter." : "No pending or ready orders right now."} /> : (
-            <div className="max-h-[28rem] space-y-2 overflow-y-auto pr-1">
+            <div className="flex max-h-[28rem] min-w-0 flex-col gap-2 overflow-y-auto overflow-x-hidden pr-1">
               {shown.map((g) => (
-                <button key={g.code} type="button" onClick={() => setSelected(g.code)} className={cn("flex w-full items-center justify-between gap-3 rounded-xl border-2 bg-card p-3 text-left transition", g.code === selected ? "border-forest bg-success-soft" : "border-border hover:border-input")}>
-                  <span className="min-w-0">
+                <button key={g.code} type="button" onClick={() => setSelected(g.code)} className={cn("flex w-full min-w-0 items-center justify-between gap-3 rounded-xl border-2 bg-card p-3 text-left transition", g.code === selected ? "border-forest bg-success-soft" : "border-border hover:border-input")}>
+                  <span className="min-w-0 flex-1">
                     <span className="block font-medium tracking-wider text-forest">{g.code}</span>
-                    <span className="block truncate text-sm text-muted-foreground">{g.customer} · {g.items.map((o) => `${o.quantity} x ${o.product.name}`).join(", ")}</span>
+                    <span className="line-clamp-2 block break-words text-sm text-muted-foreground">{g.customer} · {g.items.map((o) => `${o.quantity} x ${o.product.name}`).join(", ")}</span>
                   </span>
-                  <span className="shrink-0 text-right"><span className="block text-sm font-semibold">{peso(g.total)}</span><Badge value={g.status} /></span>
+                  <span className="flex shrink-0 flex-col items-end gap-1 text-right"><span className="block text-sm font-semibold">{peso(g.total)}</span><Badge value={g.status} /><PayTag method={g.method} status={g.paid ? "Paid" : "Pending"} /></span>
                 </button>
               ))}
             </div>
           )}
         </div>
-        <div className="lg:col-span-2">
-          <div className="card space-y-3 lg:sticky lg:top-20">
+        <div className="min-w-0 lg:col-span-2">
+          <div className="card flex min-w-0 flex-col gap-3 overflow-hidden lg:sticky lg:top-20">
             <h3 className="text-sm font-semibold text-forest">Order details</h3>
             {!current ? <p className="text-sm text-muted-foreground">Select an order from the list to see its items.</p> : (
               <>
                 <p className="text-sm"><b>{current.code}</b><br /><span className="text-muted-foreground">{current.customer}</span></p>
                 <div className="divide-y divide-border rounded-lg border border-border">
-                  {current.items.map((o) => <div key={o.id} className="flex justify-between gap-2 p-2 text-sm"><span>{o.quantity} x {o.product.name}{o.type === "PRE_ORDER" && <span className="ml-1 text-xs text-special">(pre-order)</span>}</span><span className="shrink-0">{peso(o.product.price * o.quantity)}</span></div>)}
+                  {current.items.map((o) => <div key={o.id} className="flex justify-between gap-2 p-2 text-sm"><span className="min-w-0 break-words">{o.quantity} x {o.product.name}{o.type === "PRE_ORDER" && <span className="ml-1 text-xs text-special">(pre-order)</span>}</span><span className="shrink-0">{peso(o.product.price * o.quantity)}</span></div>)}
                 </div>
-                <p className="flex justify-between text-base font-semibold"><span>Total to collect</span><span>{peso(current.total)}</span></p>
-                <button className="btn-gold w-full py-2.5" onClick={release}>Release Order</button>
+                <PayTag method={current.method} status={current.paid ? "Paid" : "Pending"} />
+                <p className="flex justify-between gap-2 text-base font-semibold"><span>{current.paid ? "Already paid" : "Total to collect"}</span><span className="shrink-0">{peso(current.total)}</span></p>
+                <button className="btn-gold w-full shrink-0 py-2.5" onClick={release}>Release Order</button>
               </>
             )}
           </div>
@@ -167,7 +173,7 @@ export function VerifyPickup() {
   );
 }
 
-const blank = { name: "", price: "", category: "", shelfLifeDays: "90", imageUrl: "", description: "", status: "MARKET_READY", stock: "0", sourceMaterial: "", sourceLocation: "", featured: false, gallery: "" };
+const blank = { name: "", price: "", category: "", shelfLifeDays: "90", imageUrl: "", description: "", status: "MARKET_READY", stock: "0", sourceMaterial: "", sourceLocation: "", farmerSource: "", preorderGoal: "100", featured: false, gallery: "" };
 type Form = typeof blank;
 
 export function ManageProducts() {
@@ -191,7 +197,7 @@ export function ManageProducts() {
   };
   const edit = (p: Product) => {
     setEditing(p.id);
-    setF({ name: p.name, price: String(p.price), category: p.category, shelfLifeDays: String(p.shelfLifeDays), imageUrl: p.imageUrl || "", description: p.description, status: p.status, stock: String(p.stock), sourceMaterial: p.sourceMaterial || "", sourceLocation: p.sourceLocation || "", featured: p.featured, gallery: (p.gallery || []).join(", ") });
+    setF({ name: p.name, price: String(p.price), category: p.category, shelfLifeDays: String(p.shelfLifeDays), imageUrl: p.imageUrl || "", description: p.description, status: p.status, stock: String(p.stock), sourceMaterial: p.sourceMaterial || "", sourceLocation: p.sourceLocation || "", farmerSource: p.farmerSource || "", preorderGoal: String(p.preorderGoal), featured: p.featured, gallery: (p.gallery || []).join(", ") });
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
   const del = async (id: number) => { if (confirm("Delete this product? This cannot be undone.")) { try { await deleteProduct(id); refetch(); } catch (x) { setMsg({ text: errMsg(x), error: true }); } } };
@@ -216,6 +222,8 @@ export function ManageProducts() {
         <input className="input" type="number" min="0" placeholder="Stock (packs)" aria-label="Stock (packs)" value={f.stock} onChange={set("stock")} />
         <input className="input" placeholder="Local source material (e.g. Catfish)" aria-label="Local source material" maxLength={100} value={f.sourceMaterial} onChange={set("sourceMaterial")} />
         <input className="input md:col-span-2" placeholder="Source location / farmer group" aria-label="Source location" maxLength={150} value={f.sourceLocation} onChange={set("sourceLocation")} />
+        <input className="input md:col-span-2" placeholder="Farmer group (e.g. Bunawan Farmers Assoc.)" aria-label="Farmer group" maxLength={150} value={f.farmerSource} onChange={set("farmerSource")} />
+        <input className="input" type="number" min="1" max="100000" placeholder="Pre-order goal (packs)" aria-label="Pre-order goal (packs)" value={f.preorderGoal} onChange={set("preorderGoal")} />
         <input className="input md:col-span-2" placeholder="Image URL (https://...)" aria-label="Image URL" maxLength={300} value={f.imageUrl} onChange={set("imageUrl")} />
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="accent-forest" checked={f.featured} onChange={(e) => setF({ ...f, featured: e.target.checked })} />Feature on homepage</label>
         <input className="input md:col-span-3" placeholder="Extra photo URLs, separated by commas (optional)" aria-label="Extra photo URLs" value={f.gallery} onChange={set("gallery")} />

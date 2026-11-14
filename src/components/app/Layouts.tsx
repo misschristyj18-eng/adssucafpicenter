@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Navigate, useLocation } from "@tanstack/react-router";
 import { homePath, useAuth } from "@/lib/auth";
+import { canAccess } from "@/lib/rules";
 import type { Role } from "@/lib/types";
 import Sidebar from "./Sidebar";
 import Navbar from "./Navbar";
@@ -52,7 +53,7 @@ export function Guard({ roles, children }: { roles: Role[]; children: ReactNode 
   const { user, loading } = useAuth();
   if (loading) return <Spinner />;
   if (!user) return <Navigate to="/login" replace />;
-  if (user.role !== "ADMIN" && !roles.includes(user.role)) return <Navigate to={homePath(user.role) as "/"} replace />;
+  if (!canAccess(user.role, roles)) return <Navigate to={homePath(user.role) as "/"} replace />;
   return <>{children}</>;
 }
 

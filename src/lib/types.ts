@@ -2,6 +2,8 @@ export type Role = "ADMIN" | "STAFF" | "PROD_STAFF" | "CUSTOMER" | "MSME";
 export type ProductStatus = "MARKET_READY" | "PILOT" | "RESEARCH";
 export type OrderType = "REGULAR" | "PRE_ORDER";
 export type OrderStatus = "PENDING" | "PROCESSING" | "READY" | "COMPLETED";
+export type PaymentMethod = "Cash" | "GCash";
+export type PaymentStatus = "Pending" | "Paid";
 export type InquiryStatus = "PENDING" | "REVIEWED" | "REPLIED";
 
 export interface JourneyStep { id: number; productId: number; stepNumber: number; title: string; description: string }
@@ -9,11 +11,13 @@ export interface Batch { id: number; productId: number; batchCode: string; mfgDa
 export interface Product {
   id: number; name: string; description: string; price: number; shelfLifeDays: number; imageUrl: string | null; category: string;
   status: ProductStatus; stock: number; sourceMaterial: string | null; sourceLocation: string | null; featured: boolean; gallery: string[];
+  farmerSource: string | null; preorderGoal: number; preorders: number;
   steps: JourneyStep[]; batches: Batch[]; reviews: { rating: number }[]; popularity: number;
 }
 export interface Order {
   id: number; customerId: string; customerName: string; productId: number; quantity: number; code: string; type: OrderType; status: OrderStatus;
   batchId: number | null; createdAt: string; completedAt: string | null;
+  paymentMethod: PaymentMethod; paymentStatus: PaymentStatus;
   product: Product; batch: { batchCode: string } | null; customer?: { name: string; email: string } | null;
 }
 export interface Inquiry {

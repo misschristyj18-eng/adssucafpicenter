@@ -123,12 +123,12 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
-  // Splash screen: visible for 2.5 seconds on first load, then fades out (the app loads underneath)
+  // Splash screen: hidden after exactly 2.5 seconds (then a short fade), so it can never get stuck.
   const [phase, setPhase] = useState<"show" | "fade" | "done">("show");
   useEffect(() => {
-    const t1 = setTimeout(() => setPhase("fade"), 2500);
-    const t2 = setTimeout(() => setPhase("done"), 3000);
-    return () => { clearTimeout(t1); clearTimeout(t2); };
+    const hide = setTimeout(() => setPhase("fade"), 2500);
+    const remove = setTimeout(() => setPhase("done"), 3000);
+    return () => { clearTimeout(hide); clearTimeout(remove); };
   }, []);
 
   return (

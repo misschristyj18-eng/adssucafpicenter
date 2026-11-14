@@ -16,12 +16,12 @@ export const Badge = ({ value }: { value: string }) => (
 );
 
 export const Page = ({ title, subtitle, children, action, icon = "leaf", back }: { title: ReactNode; subtitle?: ReactNode; children?: ReactNode; action?: ReactNode; icon?: string; back?: boolean }) => (
-  <div className="animate-fade-in space-y-5">
+  <div className="animate-fade-in min-w-0 space-y-5">
     {back && <BackButton className="-ml-3" />}
     <div className="flex flex-wrap items-end justify-between gap-2">
-      <div className="flex items-center gap-3">
-        <Icon name={icon} circle size={36} />
-        <div>
+      <div className="flex min-w-0 items-center gap-3">
+        <Icon name={icon} circle size={36} className="shrink-0" />
+        <div className="min-w-0">
           <h1 className="text-xl font-semibold text-forest md:text-2xl">{title}</h1>
           {subtitle && <p className="text-xs text-muted-foreground">{subtitle}</p>}
         </div>
@@ -66,9 +66,9 @@ export const Stat = ({ label, value, icon = "chart", to, search }: { label: stri
 export function ProductImg({ src, alt, className = "" }: { src?: string | null; alt: string; className?: string }) {
   const [bad, setBad] = useState(false);
   return bad || !src ? (
-    <div className={cn("flex items-center justify-center bg-secondary", className)}><Icon name="leaf" circle size={44} /></div>
+    <div className={cn("flex items-center justify-center bg-secondary", className)} role="img" aria-label={alt || "No photo"}><Icon name="leaf" circle size={44} /></div>
   ) : (
-    <img src={src} alt={alt} loading="lazy" onError={() => setBad(true)} className={cn("object-cover", className)} />
+    <img src={src} alt={alt} loading="lazy" onError={() => setBad(true)} className={cn("bg-product object-contain p-2", className)} />
   );
 }
 
@@ -115,6 +115,16 @@ export function Tabs<T extends string>({ value, onChange, options }: { value: T;
     </div>
   );
 }
+
+// Payment method + status, e.g. "GCash · Paid"
+export const PayTag = ({ method, status }: { method: string; status: string }) => (
+  <span className={cn("inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium", status === "Paid" ? "bg-success-soft text-success" : "bg-warning-soft text-warning")}>{method === "GCash" ? "GCash" : "Cash on Pickup"} · {status}</span>
+);
+
+// Friendly notice strip shown at the top of a page
+export const Banner = ({ children, tone = "info" }: { children: ReactNode; tone?: "info" | "warning" }) => (
+  <div role="note" className={cn("flex items-start gap-2 rounded-xl border px-4 py-3 text-sm font-medium", tone === "warning" ? "border-warning/30 bg-warning-soft text-warning" : "border-success/20 bg-success-soft text-success")}>{children}</div>
+);
 
 export const DemoTag = () => <span className="rounded bg-warning-soft px-1.5 py-0.5 text-[10px] font-medium uppercase text-warning">Demo</span>;
 

@@ -6,6 +6,7 @@ import type { Analytics, Range } from "@/lib/analytics";
 import { salesExcel, salesPdf } from "@/lib/reports";
 import Icon from "./Icon";
 import BarChart from "./BarChart";
+import DashboardCharts from "./DashboardCharts";
 import { Stat, Table, Badge, Empty, Tabs, Msg, StatusTag, peso, Loading } from "./ui";
 
 export const kFormat = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n));
@@ -50,6 +51,7 @@ export default function SalesDashboard() {
         <Stat icon="clipboard" label="Pending orders" value={s.pendingOrders} to="/staff/orders" search={{ status: "PENDING" }} /><Stat icon="alert" label="Low stock" value={s.lowStockCount} to="/staff/products" search={{ filter: "low" }} />
         <Stat icon="mail" label="Open inquiries" value={s.pendingInquiries} to="/staff/inquiries" /><Stat icon="box" label="Inventory value" value={peso(s.inventoryValue)} to="/staff/products" />
       </div>
+      <DashboardCharts data={a} />
       <div className="card space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="flex items-center gap-2 text-sm font-semibold text-forest"><Icon name="chart" circle size={26} />Sales analytics</h3>

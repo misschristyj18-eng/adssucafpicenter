@@ -20,7 +20,7 @@ function CartBody({ onGo }: { onGo: () => void }) {
         {!items.length && <p className="text-sm text-muted-foreground">Your cart is empty.</p>}
         {items.map(({ product, qty }) => (
           <div key={product.id} className="flex items-center gap-2">
-            <ProductImg src={product.imageUrl} alt="" className="h-12 w-12 rounded-lg" />
+            <ProductImg src={product.imageUrl} alt="" className="h-12 w-12 shrink-0 rounded-lg border border-border p-1" />
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-medium">{product.name}</p>
               <p className="text-xs text-muted-foreground">{peso(product.price)}</p>

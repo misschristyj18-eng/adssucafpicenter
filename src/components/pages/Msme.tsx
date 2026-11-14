@@ -49,25 +49,30 @@ export function MSMEDashboard() {
   const { user } = useAuth();
   const { data: list } = useQuery({ queryKey: ["inquiries", "mine", user?.id], queryFn: () => getMyInquiries(user!.id), enabled: !!user });
   const [open, setOpen] = useState<Inquiry | null>(null);
+  const status = (useSearch({ strict: false }) as { status?: string }).status;
   const count = (s: string) => (list || []).filter((i) => i.status === s).length;
+  const shown = (list || []).filter((i) => !status || i.status === status);
   return (
     <Page icon="mail" title="My Inquiries" subtitle="Tap an inquiry to read it. Status of your inquiries and bulk order requests."
       action={<div className="flex flex-wrap gap-2"><CatalogButton /><Link to="/msme/inquiry" className="btn-green px-3 py-1.5 text-xs">New inquiry</Link><Link to="/msme/bulk" className="btn-gold px-3 py-1.5 text-xs">Request bulk order</Link></div>}>
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-6">
-        <Stat icon="mail" label="Total" value={list?.length} /><Stat icon="clock" label="Pending" value={count("PENDING")} />
-        <Stat icon="search" label="Reviewed" value={count("REVIEWED")} /><Stat icon="check" label="Replied" value={count("REPLIED")} />
+        <Stat icon="mail" label="Total" value={list?.length} to="/msme" search={{}} /><Stat icon="clock" label="Pending" value={count("PENDING")} to="/msme" search={{ status: "PENDING" }} />
+        <Stat icon="search" label="Reviewed" value={count("REVIEWED")} to="/msme" search={{ status: "REVIEWED" }} /><Stat icon="check" label="Replied" value={count("REPLIED")} to="/msme" search={{ status: "REPLIED" }} />
       </div>
-      {list && !list.length ? <Empty text="No inquiries yet." /> : (
+      {status && <p className="text-sm text-muted-foreground">Showing {status.toLowerCase()} only. <Link to="/msme" className="text-forest underline">Show all</Link></p>}
+      {list && !shown.length ? <Empty text={status ? "No inquiries with this status." : "No inquiries yet."} /> : (
+        <div className="w-full overflow-x-auto">
         <Table head={["Date", "Type", "Details", "Status"]}>
-          {list?.map((i) => (
+          {shown.map((i) => (
             <tr key={i.id} className="cursor-pointer transition hover:bg-muted" onClick={() => setOpen(i)}>
               <td className="td">{new Date(i.createdAt).toLocaleDateString()}</td>
               <td className="td">{i.type === "BULK_ORDER" ? "Bulk order" : "Inquiry"}</td>
-              <td className="td max-w-xs text-xs">{i.type === "BULK_ORDER" ? `${i.quantity} packs of ${i.productName}${i.neededBy ? ` · needed by ${new Date(i.neededBy).toLocaleDateString()}` : ""}` : i.message}</td>
+              <td className="td max-w-xs break-words text-xs">{i.type === "BULK_ORDER" ? `${i.quantity} packs of ${i.productName}${i.neededBy ? ` · needed by ${new Date(i.neededBy).toLocaleDateString()}` : ""}` : i.message}</td>
               <td className="td"><Badge value={i.status} /></td>
             </tr>
           ))}
         </Table>
+        </div>
       )}
       {open && <InquiryDetailModal inquiry={open} onClose={() => setOpen(null)} />}
     </Page>
@@ -75,7 +80,7 @@ export function MSMEDashboard() {
 }
 
 export function SubmitInquiry() {
-  return <Page icon="message" title="Submit Inquiry" subtitle="Ask the Business Center or CAFPI about partnerships and requests."><InquiryForm /></Page>;
+  return <Page back icon="message" title="Submit Inquiry" subtitle="Ask the Business Center or CAFPI about partnerships and requests."><InquiryForm /></Page>;
 }
 
 // Request a quote for a large quantity of one product
@@ -98,7 +103,7 @@ export function BulkOrderRequest() {
     } catch (x) { setMsg({ text: errMsg(x), error: true }); }
   };
   return (
-    <Page icon="truck" title="Request Bulk Order" subtitle="Ask for a quote for large quantities (20 packs or more). Staff will review and reply." action={<CatalogButton />}>
+    <Page back icon="truck" title="Request Bulk Order" subtitle="Ask for a quote for large quantities (20 packs or more). Staff will review and reply." action={<CatalogButton />}>
       <form onSubmit={submit} className="card max-w-xl space-y-3">
         <input className="input" placeholder="Business / farm name" aria-label="Business or farm name" required maxLength={100} value={f.msmeName} onChange={(e) => setF({ ...f, msmeName: e.target.value })} />
         <select className="input" required value={f.productId} onChange={(e) => setF({ ...f, productId: e.target.value })} aria-label="Product">

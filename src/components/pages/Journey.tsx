@@ -21,7 +21,7 @@ export default function Journey() {
           {p && (
             <div className="grid gap-4 md:grid-cols-3">
               <div className="card space-y-3">
-                <ProductImg src={p.imageUrl} alt={p.name} className="h-48 w-full rounded-xl" />
+                <ProductImg src={p.imageUrl} alt={p.name} className="h-48 w-full rounded-xl border border-border" />
                 <h2 className="text-base font-semibold text-forest">{p.name}</h2><StatusTag status={p.status} />
                 {p.sourceMaterial && <p className="flex items-start gap-2 text-sm text-success"><Icon name="leaf" circle size={26} /><span><b>Local source:</b> {p.sourceMaterial}<br />{p.sourceLocation}</span></p>}
                 <Link to="/shop" search={{ product: p.id }} className="btn-gold w-full">View in shop</Link>

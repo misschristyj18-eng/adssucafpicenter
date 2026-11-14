@@ -54,6 +54,7 @@
 
   /* Brand */
   --color-forest: var(--forest);
+  --color-product: var(--product-bg);
   --color-forest-dark: var(--forest-dark);
   --color-forest-light: var(--forest-light);
   --color-gold: var(--gold);
@@ -94,6 +95,7 @@
   --on-brand: oklch(1 0 0);
   --overlay: oklch(0 0 0 / 0.5);
   --subtle: oklch(0.967 0.003 264.5);
+  --product-bg: oklch(1 0 0);
 
   --background: oklch(0.982 0.002 247.8);
   --foreground: oklch(0.278 0.03 256.8);
@@ -151,6 +153,7 @@
     font-size: 0.875rem;
     line-height: 1.25rem;
     overflow-x: hidden;
+    overflow-wrap: break-word;
   }
   p { line-height: 1.625; }
   :focus-visible { outline: 2px solid var(--color-gold); outline-offset: 2px; }

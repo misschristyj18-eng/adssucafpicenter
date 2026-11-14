@@ -53,9 +53,10 @@ export default function Navbar({ onMenu }: { onMenu?: () => void }) {
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-2 md:px-8">
           <div className="flex min-w-0 items-center gap-2">
             <button className={cn("rounded-lg p-1.5 hover:bg-on-brand/10", onMenu ? "md:hidden" : "xl:hidden")} onClick={onMenu || (() => setDrawer(true))} aria-label="Open menu"><Icon name="menu" size={22} /></button>
-            <Link to={home as "/"} className="flex min-w-0 items-center gap-2" aria-label="ADSSU CAFPI Business Center home">
-              <BrandLogo />
-              <span className="hidden whitespace-nowrap text-sm font-semibold leading-tight sm:block">ADSSU CAFPI Business Center</span>
+            <Link to={home as "/"} className="flex min-w-0 items-center gap-2 overflow-hidden" aria-label="ADSSU CAFPI Business Center home">
+              <BrandLogo className="shrink-0" />
+              <span className="truncate whitespace-nowrap text-sm font-bold leading-tight md:hidden">ADSSU CAFPI</span>
+              <span className="hidden whitespace-nowrap text-sm font-semibold leading-tight md:block">ADSSU CAFPI Business Center</span>
             </Link>
           </div>
           {!onMenu && (
@@ -67,7 +68,7 @@ export default function Navbar({ onMenu }: { onMenu?: () => void }) {
             {user ? (
               <>
                 <NotificationBell />
-                <span className="hidden max-w-[9rem] truncate xl:inline">{user.name}</span>
+                <span className="hidden max-w-[9rem] truncate 2xl:inline">{user.name}</span>
                 <button className="btn-gold px-3 py-1.5" onClick={doLogout}><Icon name="logout" size={14} /><span className="hidden sm:inline">Logout</span></button>
               </>
             ) : (

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { cancelOrder, errMsg, updateOrderStatus } from "@/lib/api";
 import type { Order, OrderStatus } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { Modal, Badge, ProductImg, Msg, peso } from "./ui";
+import { Modal, Badge, ProductImg, Msg, PayTag, peso } from "./ui";
 
 export const FLOW: OrderStatus[] = ["PENDING", "PROCESSING", "READY", "COMPLETED"];
 
@@ -34,13 +34,14 @@ export default function OrderDetailModal({ orders, mode = "customer", onClose, o
         <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
           <div><dt className="text-xs text-muted-foreground">Placed</dt><dd>{new Date(first.createdAt).toLocaleString()}</dd></div>
           <div><dt className="text-xs text-muted-foreground">Type</dt><dd>{[...new Set(orders.map((o) => o.type.replace("_", "-")))].join(", ")}</dd></div>
+          <div className="col-span-2"><dt className="text-xs text-muted-foreground">Payment</dt><dd><PayTag method={first.paymentMethod} status={first.paymentStatus} /></dd></div>
           {mode === "staff" && first.customer && <div className="col-span-2"><dt className="text-xs text-muted-foreground">Customer</dt><dd>{first.customer.name}{first.customer.email && <span className="text-muted-foreground"> · {first.customer.email}</span>}</dd></div>}
           {batches.length > 0 && <div className="col-span-2"><dt className="text-xs text-muted-foreground">Batch</dt><dd>{batches.join(", ")}</dd></div>}
         </dl>
         <div className="divide-y divide-border rounded-xl border border-border">
           {orders.map((o) => (
             <div key={o.id} className="flex items-center gap-3 p-3">
-              <ProductImg src={o.product.imageUrl} alt="" className="h-14 w-14 shrink-0 rounded-lg object-cover" />
+              <ProductImg src={o.product.imageUrl} alt="" className="h-14 w-14 shrink-0 rounded-lg border border-border p-1" />
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-medium leading-snug">{o.product.name}</p>
                 <p className="text-xs text-muted-foreground">{o.quantity} x {peso(o.product.price)}</p>
@@ -57,7 +58,7 @@ export default function OrderDetailModal({ orders, mode = "customer", onClose, o
         <p className="flex justify-between text-base font-semibold"><span>Total</span><span className="text-forest">{peso(total)}</span></p>
         <Msg {...msg} />
         {mode === "customer" && orders.every((o) => o.status === "PENDING") && <button className="btn-ghost w-full text-destructive!" onClick={cancel}>Cancel order</button>}
-        {mode === "customer" && !orders.every((o) => o.status === "COMPLETED") && <p className="text-xs text-muted-foreground">Show your pickup code <b>{first.code}</b> at the Business Center to pay and claim your order.</p>}
+        {mode === "customer" && !orders.every((o) => o.status === "COMPLETED") && <p className="text-xs text-muted-foreground">Show your pickup code <b>{first.code}</b> at the Business Center to {first.paymentStatus === "Paid" ? "claim" : "pay and claim"} your order.</p>}
       </div>
     </Modal>
   );
