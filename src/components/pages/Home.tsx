@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { fmtDate } from "@/lib/format";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import hero from "@/assets/hero-business-center.jpg.asset.json";
@@ -72,7 +73,7 @@ export default function Home() {
             <article key={a.id} className="card flex flex-col">
               <div className="flex flex-wrap items-center gap-2"><h3 className="text-base font-semibold text-forest">{a.title}</h3>{a.isDemo && <DemoTag />}</div>
               <p className="mt-1 flex-1 text-sm text-muted-foreground">{a.body}</p>
-              <p className="mt-2 text-xs text-muted-foreground">{new Date(a.createdAt).toLocaleDateString()}</p>
+              <p className="mt-2 text-xs text-muted-foreground">{fmtDate(a.createdAt)}</p>
             </article>
           ))}
         </div>

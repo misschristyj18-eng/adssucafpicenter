@@ -18,17 +18,17 @@
 - [x] Order history: Download Receipt (print) + Order Again
 
 ## Enterprise update (Nov 14 2026)
-- [ ] DB: vouchers, order voucher code + discount, batch spoiled flag, wishlist
-- [ ] Navbar: "ADSSU CAFPI" never truncated on phones
-- [ ] Receipt: separated Qty / Price / Amount columns
-- [ ] Prod dashboard: Download Report (CSV) of batches + stock
-- [ ] Prod dashboard: Demand Forecast from pending pre-orders
-- [ ] Batches & QR: "Log as Spoiled" for near/expired batches; spoiled packs this month stat
-- [ ] Admin: Activity Logs tab
-- [ ] Low stock (<10) notifies Staff + Admin
-- [ ] Manage Vouchers page (Admin + Staff): create code, toggle active
-- [ ] Customer dashboard: progress bar for active orders
-- [ ] Reviews: only picked-up products, 1-5 stars, average on product details
-- [ ] Checkout: Promo Code input applies discount
-- [ ] Wishlist: heart on Shop + Product details; My Wishlist page with Move to Cart
-- [ ] Polish: tables scroll on phones, image fallback, cart saved on refresh, loading spinners, empty states, date-fns dates, logout, GCash flow ends on success page
+- [x] DB: vouchers, order voucher code + discount, batch spoiled flag, wishlist
+- [x] Navbar: "ADSSU CAFPI" never truncated on phones
+- [x] Receipt: separated Qty / Price / Amount columns
+- [x] Prod dashboard: Download Report (CSV) of batches + stock
+- [x] Prod dashboard: Demand Forecast from pending pre-orders
+- [x] Batches & QR: "Log as Spoiled" for near/expired batches; spoiled packs this month stat
+- [x] Admin: Activity Logs tab
+- [x] Low stock (<10) notifies Staff + Admin
+- [x] Manage Vouchers page (Admin + Staff): create code, toggle active
+- [x] Customer dashboard: progress bar for active orders
+- [x] Reviews: only picked-up products, 1-5 stars, average on product details
+- [x] Checkout: Promo Code input applies discount
+- [x] Wishlist: heart on Shop + Product details; My Wishlist page with Move to Cart
+- [x] Polish: tables scroll on phones, image fallback, cart saved on refresh, loading spinners, empty states, date-fns dates, logout, GCash flow ends on success page

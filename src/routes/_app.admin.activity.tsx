@@ -4,7 +4,7 @@ import { Guard } from "@/components/app/Layouts";
 import { seo } from "@/lib/seo";
 
 export const Route = createFileRoute("/_app/admin/activity")({
-  head: () => seo("Activity History", "A record of important actions in the system."),
+  head: () => seo("Activity Logs", "Recent actions in the system: who did what, and when."),
   component: Page,
 });
 

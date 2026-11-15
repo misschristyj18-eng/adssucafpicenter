@@ -8,12 +8,12 @@ import type { Notification } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import Icon from "@/components/app/Icon";
 import { TYPE_ICON } from "@/components/app/NotificationBell";
-import { Page, Tabs, Empty } from "@/components/app/ui";
+import { Page, Tabs, Empty, Loading } from "@/components/app/ui";
 
 export default function Notifications() {
   const { user } = useAuth();
   const qc = useQueryClient();
-  const { data = { items: [], unread: 0 }, refetch } = useQuery({ queryKey: ["notifications", user?.id], queryFn: () => getNotifications(user?.role), enabled: !!user });
+  const { data = { items: [], unread: 0 }, refetch, isLoading } = useQuery({ queryKey: ["notifications", user?.id], queryFn: () => getNotifications(user?.role), enabled: !!user });
   const [filter, setFilter] = useState<"all" | "unread">("all");
   const nav = useNavigate();
   const sync = () => { refetch(); qc.invalidateQueries({ queryKey: ["notif-unread"] }); };
@@ -23,7 +23,7 @@ export default function Notifications() {
   return (
     <Page back icon="bell" title="Notifications" subtitle={`${data.unread} unread`}
       action={<div className="flex items-center gap-2"><Tabs value={filter} onChange={setFilter} options={[["all", "All"], ["unread", "Unread"]]} /><button className="btn-ghost px-3 py-1.5 text-xs" onClick={readAll}>Mark all read</button></div>}>
-      {!list.length ? <Empty text="Nothing to show." /> : (
+      {isLoading ? <Loading text="Loading notifications..." /> : !list.length ? <Empty icon="bell" text={filter === "unread" ? "You are all caught up. No unread notifications." : "No notifications yet."} /> : (
         <div className="card divide-y divide-border p-0!">
           {list.map((n) => (
             <button key={n.id} onClick={() => open(n)} className={cn("flex w-full items-start gap-3 px-4 py-3 text-left transition hover:bg-muted", !n.read && "bg-success-soft/60")}>

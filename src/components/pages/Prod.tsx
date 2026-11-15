@@ -274,7 +274,6 @@ export function QRGenerator() {
           </label>
           <p className="text-xs text-muted-foreground">Expiry is computed from the product's shelf life.</p>
           <button className="btn-gold w-full">Create Batch</button>
-          <Msg {...msg} />
         </form>
         <div className="card flex flex-col items-center justify-center gap-2 text-center lg:col-span-2">
           {sel ? (

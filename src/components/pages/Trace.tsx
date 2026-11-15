@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
+import { fmtDate } from "@/lib/format";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { getBatchByCode } from "@/lib/api";
 import { useProducts } from "@/lib/hooks";
 import JourneyTimeline from "@/components/app/JourneyTimeline";
 import FreshnessCountdown from "@/components/app/FreshnessCountdown";
-import { Page, ProductImg, Msg, Banner, peso } from "@/components/app/ui";
+import { Page, ProductImg, Msg, Banner, Loading, peso } from "@/components/app/ui";
 import Icon from "@/components/app/Icon";
 
 // Public page: the QR code on the package opens /trace/CODE
@@ -15,7 +16,7 @@ export default function Trace({ code }: { code?: string }) {
   useEffect(() => setInput(code || ""), [code]);
   const { data: products = [] } = useProducts();
   const recs = [...products].filter((p) => p.status === "MARKET_READY").sort((a, b) => b.popularity - a.popularity).slice(0, 3);
-  const { data: batch, error } = useQuery({ queryKey: ["batch", code], queryFn: () => getBatchByCode(code!), enabled: !!code, retry: false });
+  const { data: batch, error, isLoading } = useQuery({ queryKey: ["batch", code], queryFn: () => getBatchByCode(code!), enabled: !!code, retry: false });
 
   return (
     <Page back icon="qr" title="Trace a Batch" subtitle="Scan the QR code on the package, or type the batch code below.">
@@ -25,6 +26,7 @@ export default function Trace({ code }: { code?: string }) {
         <button className="btn-gold shrink-0">Trace</button>
       </form>
       <Msg text={error ? (error as Error).message : ""} error />
+      {!!code && isLoading && <Loading text="Looking up this batch..." />}
       {batch?.product && (
         <div className="grid gap-4 md:grid-cols-2">
           <div className="card space-y-3">
@@ -33,7 +35,8 @@ export default function Trace({ code }: { code?: string }) {
               <div>
                 <h2 className="text-base font-semibold text-forest">{batch.product.name}</h2>
                 <p className="text-xs text-muted-foreground">Batch code: <b>{batch.batchCode}</b></p>
-                <p className="text-xs text-muted-foreground">Manufactured: {new Date(batch.mfgDate).toLocaleDateString()}</p>
+                <p className="text-xs text-muted-foreground">Manufactured: {fmtDate(batch.mfgDate)}</p>
+                {batch.isSpoiled && <p className="mt-1 rounded bg-danger-soft px-2 py-1 text-xs font-medium text-danger">This batch was removed from sale on {fmtDate(batch.spoiledAt)}. Please do not consume it.</p>}
                 <p className="text-xs text-muted-foreground">Producer: ADSSU – CAFPI</p>
               </div>
             </div>

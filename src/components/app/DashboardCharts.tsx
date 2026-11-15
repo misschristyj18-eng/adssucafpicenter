@@ -1,9 +1,10 @@
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { format } from "date-fns";
 import type { Analytics } from "@/lib/analytics";
 import { peso } from "@/lib/format";
 import Icon from "./Icon";
 
-const short = (d: string) => new Date(`${d}T00:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+const short = (d: string) => format(new Date(`${d}T00:00:00`), "MMM d");
 const axis = { fontSize: 11, fill: "var(--muted-foreground)" };
 const tip = { contentStyle: { borderRadius: 8, border: "1px solid var(--border)", background: "var(--card)", fontSize: 12 } };
 

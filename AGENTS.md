@@ -36,3 +36,6 @@ use the editor.
 - Pages live in `src/components/pages/`, routes in `src/routes/` stay thin wrappers; why: keeps role layouts and guards in one place.
 - PDF/Excel reports are generated in the browser (`src/lib/reports.ts`); why: the server runtime is a Worker without Node file libraries.
 - Pure business rules shared by pages (page access, pre-order meter, order-again) live in `src/lib/rules.ts` with tests in `src/lib/rules.test.ts`; why: keeps user-facing rules testable without rendering pages.
+- Each order line stores its own promo `discount_amount`; totals everywhere use `lineTotal` from `src/lib/rules.ts`; why: prices are read from the current product, so the saved discount keeps paid totals consistent.
+- Low-stock alerts fire from a database trigger on product stock changes; why: every path that lowers stock (orders, spoilage, manual edits) alerts without each RPC remembering to.
+- Dates in the UI go through `fmtDate`/`fmtDateTime` (date-fns) in `src/lib/format.ts`; why: one consistent date style.

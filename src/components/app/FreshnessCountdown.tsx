@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { fmtDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 // Live ticking countdown. Gold when near expiry, red when very near or expired.
@@ -28,7 +29,7 @@ export default function FreshnessCountdown({ expDate, mfgDate, warnDays = 3 }: {
     <div className={cn("w-full max-w-full overflow-hidden rounded-lg border p-3", tone)}>
       <div className="flex items-center justify-between text-xs">
         <span className="font-medium">{expired ? "Expired" : status === "green" ? "Fresh" : "Near expiry"}</span>
-        <span>Best before {new Date(expDate).toLocaleDateString()}</span>
+        <span>Best before {fmtDate(expDate)}</span>
       </div>
       <p className="mt-1 break-words text-lg font-semibold tabular-nums">{now === null ? "--d --:--:--" : expired ? "00d 00:00:00" : `${pad(d)}d ${pad(h)}:${pad(m)}:${pad(s)}`}</p>
       <div className="mt-2 h-1.5 w-full rounded-full bg-foreground/10"><div className={cn("h-1.5 rounded-full", bar)} style={{ width: `${pct}%` }} /></div>

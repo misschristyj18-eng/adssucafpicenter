@@ -1,4 +1,5 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
+import { fmtDate } from "@/lib/format";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { addAnnouncement, deleteAnnouncement, errMsg, getSite, saveSite } from "@/lib/api";
 import type { SiteSettings } from "@/lib/types";
@@ -40,7 +41,7 @@ export default function SiteContent() {
       </div>
       {!list.length ? <Empty text="No announcements yet." /> : (
         <Table head={["Title", "Date", ""]}>
-          {list.map((a) => <tr key={a.id}><td className="td">{a.title} {a.isDemo && <DemoTag />}</td><td className="td">{new Date(a.createdAt).toLocaleDateString()}</td><td className="td"><button className="text-xs text-destructive" onClick={() => del(a.id)}>Delete</button></td></tr>)}
+          {list.map((a) => <tr key={a.id}><td className="td">{a.title} {a.isDemo && <DemoTag />}</td><td className="td whitespace-nowrap">{fmtDate(a.createdAt)}</td><td className="td"><button className="text-xs text-destructive" onClick={() => del(a.id)}>Delete</button></td></tr>)}
         </Table>
       )}
     </Page>

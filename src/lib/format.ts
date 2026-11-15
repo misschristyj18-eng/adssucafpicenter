@@ -28,6 +28,7 @@ export function describeActivity(action: string, details: string) {
   const status = d.match(/^Order (.+) -> (\w+)$/);
   switch (action) {
     case "LOGIN": return "signed in";
+    case "REGISTER": return `registered: ${d.replace(/^New (\w+) account$/, (_m, r: string) => `new ${title(r)} account`)}`;
     case "ORDER_PLACED": return `placed order ${d}`;
     case "ORDER_STATUS": return status ? `updated Order ${status[1]} to ${title(status[2]!)}` : `updated an order: ${d}`;
     case "ORDER_RELEASED": return `released an order at pickup (${d.replace("Pickup code ", "")})`;

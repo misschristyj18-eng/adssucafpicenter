@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { fmtDate } from "@/lib/format";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createBulkRequest, createInquiry, errMsg, getMyInquiries } from "@/lib/api";
@@ -8,7 +9,7 @@ import { catalogPdf } from "@/lib/reports";
 import type { Inquiry } from "@/lib/types";
 import Icon from "@/components/app/Icon";
 import InquiryDetailModal from "@/components/app/InquiryDetailModal";
-import { Page, Table, Badge, Empty, Msg, Stat, peso } from "@/components/app/ui";
+import { Page, Table, Badge, Empty, Msg, Stat, Loading, peso } from "@/components/app/ui";
 
 // Download the product catalog (PDF)
 export function CatalogButton({ className = "btn-ghost px-3 py-1.5 text-xs" }: { className?: string }) {
@@ -47,7 +48,7 @@ export function InquiryForm() {
 // My Inquiries (dashboard): status of every inquiry and bulk request
 export function MSMEDashboard() {
   const { user } = useAuth();
-  const { data: list } = useQuery({ queryKey: ["inquiries", "mine", user?.id], queryFn: () => getMyInquiries(user!.id), enabled: !!user });
+  const { data: list, isLoading } = useQuery({ queryKey: ["inquiries", "mine", user?.id], queryFn: () => getMyInquiries(user!.id), enabled: !!user });
   const [open, setOpen] = useState<Inquiry | null>(null);
   const status = (useSearch({ strict: false }) as { status?: string }).status;
   const count = (s: string) => (list || []).filter((i) => i.status === s).length;
@@ -60,14 +61,14 @@ export function MSMEDashboard() {
         <Stat icon="search" label="Reviewed" value={count("REVIEWED")} to="/msme" search={{ status: "REVIEWED" }} /><Stat icon="check" label="Replied" value={count("REPLIED")} to="/msme" search={{ status: "REPLIED" }} />
       </div>
       {status && <p className="text-sm text-muted-foreground">Showing {status.toLowerCase()} only. <Link to="/msme" className="text-forest underline">Show all</Link></p>}
-      {list && !shown.length ? <Empty text={status ? "No inquiries with this status." : "No inquiries yet."} /> : (
+      {isLoading ? <Loading text="Loading your inquiries..." /> : list && !shown.length ? <Empty icon="mail" text={status ? "No inquiries with this status." : "No inquiries yet. Send your first inquiry or bulk order request!"} action={status ? undefined : { to: "/msme/inquiry", label: "Submit an inquiry" }} /> : (
         <div className="w-full overflow-x-auto">
         <Table head={["Date", "Type", "Details", "Status"]}>
           {shown.map((i) => (
             <tr key={i.id} className="cursor-pointer transition hover:bg-muted" onClick={() => setOpen(i)}>
-              <td className="td">{new Date(i.createdAt).toLocaleDateString()}</td>
+              <td className="td whitespace-nowrap">{fmtDate(i.createdAt)}</td>
               <td className="td">{i.type === "BULK_ORDER" ? "Bulk order" : "Inquiry"}</td>
-              <td className="td max-w-xs break-words text-xs">{i.type === "BULK_ORDER" ? `${i.quantity} packs of ${i.productName}${i.neededBy ? ` · needed by ${new Date(i.neededBy).toLocaleDateString()}` : ""}` : i.message}</td>
+              <td className="td max-w-xs break-words text-xs">{i.type === "BULK_ORDER" ? `${i.quantity} packs of ${i.productName}${i.neededBy ? ` · needed by ${fmtDate(i.neededBy)}` : ""}` : i.message}</td>
               <td className="td"><Badge value={i.status} /></td>
             </tr>
           ))}

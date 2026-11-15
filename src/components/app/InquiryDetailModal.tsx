@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { fmtDate, fmtDateTime } from "@/lib/format";
 import { errMsg, updateInquiryStatus } from "@/lib/api";
 import type { Inquiry, InquiryStatus } from "@/lib/types";
 import { Modal, Badge, Msg } from "./ui";
@@ -16,12 +17,12 @@ export default function InquiryDetailModal({ inquiry: i, canEdit, onClose, onCha
       <div className="space-y-4">
         <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
           <div><dt className="text-xs text-muted-foreground">Business</dt><dd className="font-medium">{i.msmeName}</dd></div>
-          <div><dt className="text-xs text-muted-foreground">Sent</dt><dd>{new Date(i.createdAt).toLocaleString()}</dd></div>
+          <div><dt className="text-xs text-muted-foreground">Sent</dt><dd>{fmtDateTime(i.createdAt)}</dd></div>
           <div className="col-span-2"><dt className="text-xs text-muted-foreground">Contact</dt><dd><a className="text-forest underline" href={`mailto:${i.email}`}>{i.email}</a></dd></div>
           {i.type === "BULK_ORDER" && <>
             <div><dt className="text-xs text-muted-foreground">Product</dt><dd>{i.productName}</dd></div>
             <div><dt className="text-xs text-muted-foreground">Quantity</dt><dd>{i.quantity} packs</dd></div>
-            {i.neededBy && <div className="col-span-2"><dt className="text-xs text-muted-foreground">Needed by</dt><dd>{new Date(i.neededBy).toLocaleDateString()}</dd></div>}
+            {i.neededBy && <div className="col-span-2"><dt className="text-xs text-muted-foreground">Needed by</dt><dd>{fmtDate(i.neededBy)}</dd></div>}
           </>}
         </dl>
         <div><p className="mb-1 text-xs text-muted-foreground">Message</p><p className="whitespace-pre-wrap rounded-xl bg-muted p-3 text-sm">{i.message}</p></div>

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { fmtDate } from "@/lib/format";
 import { useAnalytics } from "@/lib/hooks";
 import type { Range } from "@/lib/analytics";
 import BarChart from "@/components/app/BarChart";
@@ -34,7 +35,7 @@ export default function SalesReport() {
       <h3 className="text-sm font-semibold text-forest">Completed transactions (latest 50)</h3>
       {!a.transactions.length ? <Empty text="No completed sales yet." /> : (
         <Table head={["Code", "Customer", "Product", "Qty", "Amount", "Completed"]}>
-          {a.transactions.map((t) => <tr key={t.id}><td className="td font-medium">{t.code}</td><td className="td">{t.customer}</td><td className="td">{t.product}</td><td className="td">{t.quantity}</td><td className="td">{peso(t.amount)}</td><td className="td">{new Date(t.completedAt).toLocaleDateString()}</td></tr>)}
+          {a.transactions.map((t) => <tr key={t.id}><td className="td font-medium">{t.code}</td><td className="td">{t.customer}</td><td className="td">{t.product}</td><td className="td">{t.quantity}</td><td className="td">{peso(t.amount)}</td><td className="td whitespace-nowrap">{fmtDate(t.completedAt)}</td></tr>)}
         </Table>
       )}
     </Page>
