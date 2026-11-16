@@ -159,7 +159,10 @@ export async function getSite(): Promise<{ settings: SiteSettings; announcements
   ]);
   const get = (k: string) => rows.find((r) => r.key === k)?.value || "";
   return {
-    settings: { address: get("address"), phone: get("phone"), email: get("email"), hours: get("hours"), about: get("about") },
+    settings: {
+      address: get("address"), phone: get("phone"), email: get("email"), hours: get("hours"), about: get("about"),
+      impact_farmers: get("impact_farmers"), impact_msme: get("impact_msme"), impact_raw_kg: get("impact_raw_kg"), impact_innovations: get("impact_innovations"),
+    },
     announcements: ann.map((a) => ({ id: a.id, title: a.title, body: a.body, isDemo: a.is_demo, createdAt: a.created_at })),
   };
 }

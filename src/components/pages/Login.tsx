@@ -11,9 +11,9 @@ export const DEMO_PASSWORD = "CafpiDemo2026";
 const DEMO: [string, string, string][] = [
   ["Customer", "juan@student.adssu.edu.ph", "user"],
   ["MSME", "msme@example.com", "mail"],
-  ["Business Center Staff", "staff@adssu.edu.ph", "box"],
-  ["CAFPI Production Staff", "prod@adssu.edu.ph", "factory"],
-  ["Administrator", "admin@adssu.edu.ph", "shield"],
+  ["Research Assistant (Staff)", "staff@adssu.edu.ph", "box"],
+  ["Manufacturing & Production Staff", "prod@adssu.edu.ph", "factory"],
+  ["CAFPI Director (Admin)", "admin@adssu.edu.ph", "shield"],
 ];
 
 const safeFrom = (from?: string) => (from && from.startsWith("/") && !from.startsWith("//") ? from : undefined);

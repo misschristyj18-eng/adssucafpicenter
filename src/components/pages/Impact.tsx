@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { getImpact } from "@/lib/api";
 import Icon from "@/components/app/Icon";
 import { Page, Stat, Loading } from "@/components/app/ui";
+import ImpactFigures, { IMPACT_SUBTEXT } from "@/components/app/ImpactFigures";
 
 // Public Impact Dashboard (simple bars, no chart library needed)
 export default function Impact() {
@@ -9,7 +10,9 @@ export default function Impact() {
   if (!d) return <Loading text="Loading impact data..." />;
   const max = Math.max(1, ...d.top.map((t) => t.qty));
   return (
-    <Page back icon="globe" title="Impact Dashboard" subtitle="How CAFPI turns local resources into market-ready food (sample data).">
+    <Page back icon="globe" title="Impact Dashboard" subtitle={IMPACT_SUBTEXT}>
+      <ImpactFigures />
+      <h3 className="pt-2 text-sm font-semibold text-forest">From the ordering system (sample data)</h3>
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
         <Stat icon="box" label="Products" value={d.products} /><Stat icon="check" label="Market-ready" value={d.marketReady} />
         <Stat icon="bulb" label="In development" value={d.inDevelopment} /><Stat icon="leaf" label="Local source areas" value={d.localSources} />

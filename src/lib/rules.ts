@@ -62,3 +62,19 @@ export const TRACK_STEPS: { status: OrderStatus; label: string }[] = [
   { status: "PENDING", label: "Pending" }, { status: "PROCESSING", label: "Processing" }, { status: "READY", label: "Ready for Pickup" },
 ];
 export const trackStep = (status: OrderStatus) => (status === "COMPLETED" ? TRACK_STEPS.length - 1 : Math.max(0, TRACK_STEPS.findIndex((s) => s.status === status)));
+
+/* ---------- CAFPI impact figures (public Impact page) ---------- */
+type ImpactSettings = { impact_farmers?: string; impact_msme?: string; impact_raw_kg?: string; impact_innovations?: string };
+const wholeNumber = (v?: string) => (v && /^\d+$/.test(v.trim()) ? Number(v.trim()) : null);
+const thousands = (n: number) => n.toLocaleString("en-US");
+// Turns the saved settings into the four cards. A missing value shows "-" instead of a made-up number.
+export function impactFigures(s?: ImpactSettings | null) {
+  const farmers = wholeNumber(s?.impact_farmers), msme = wholeNumber(s?.impact_msme);
+  const kg = wholeNumber(s?.impact_raw_kg), innov = wholeNumber(s?.impact_innovations);
+  return [
+    { key: "farmers", icon: "people", label: "Local Farmers & Fisherfolk Supported", value: farmers === null ? "-" : thousands(farmers), hint: "" },
+    { key: "msme", icon: "store", label: "Active MSME Partners", value: msme === null ? "-" : thousands(msme), hint: "" },
+    { key: "raw", icon: "leaf", label: "Raw Materials Sourced Locally (kg)", value: kg === null ? "-" : `${thousands(kg)} kg`, hint: "" },
+    { key: "innov", icon: "bulb", label: "Food Innovations Developed", value: innov === null ? "-" : thousands(innov), hint: innov === null ? "" : `${innov} priority ${innov === 1 ? "commodity" : "commodities"}` },
+  ];
+}

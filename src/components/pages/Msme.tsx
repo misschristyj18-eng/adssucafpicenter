@@ -8,8 +8,19 @@ import { useProducts } from "@/lib/hooks";
 import { catalogPdf } from "@/lib/reports";
 import type { Inquiry } from "@/lib/types";
 import Icon from "@/components/app/Icon";
+import { MSME_SUPPORT_TEXT } from "@/lib/cafpi";
 import InquiryDetailModal from "@/components/app/InquiryDetailModal";
 import { Page, Table, Badge, Empty, Msg, Stat, Loading, peso } from "@/components/app/ui";
+
+// About CAFPI's MSME support, shown on every MSME Inquiry Desk screen (public and logged in)
+export function MsmeSupportNote({ className = "" }: { className?: string }) {
+  return (
+    <div className={`card flex items-start gap-3 border-l-4 border-l-gold ${className}`}>
+      <Icon name="factory" circle size={36} />
+      <div className="min-w-0"><p className="text-sm font-semibold text-forest">About CAFPI and MSMEs</p><p className="text-sm text-muted-foreground">{MSME_SUPPORT_TEXT}</p></div>
+    </div>
+  );
+}
 
 // Download the product catalog (PDF)
 export function CatalogButton({ className = "btn-ghost px-3 py-1.5 text-xs" }: { className?: string }) {
@@ -56,6 +67,7 @@ export function MSMEDashboard() {
   return (
     <Page icon="mail" title="My Inquiries" subtitle="Tap an inquiry to read it. Status of your inquiries and bulk order requests."
       action={<div className="flex flex-wrap gap-2"><CatalogButton /><Link to="/msme/inquiry" className="btn-green px-3 py-1.5 text-xs">New inquiry</Link><Link to="/msme/bulk" className="btn-gold px-3 py-1.5 text-xs">Request bulk order</Link></div>}>
+      <MsmeSupportNote />
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-6">
         <Stat icon="mail" label="Total" value={list?.length} to="/msme" search={{}} /><Stat icon="clock" label="Pending" value={count("PENDING")} to="/msme" search={{ status: "PENDING" }} />
         <Stat icon="search" label="Reviewed" value={count("REVIEWED")} to="/msme" search={{ status: "REVIEWED" }} /><Stat icon="check" label="Replied" value={count("REPLIED")} to="/msme" search={{ status: "REPLIED" }} />
@@ -81,7 +93,7 @@ export function MSMEDashboard() {
 }
 
 export function SubmitInquiry() {
-  return <Page back icon="message" title="Submit Inquiry" subtitle="Ask the Business Center or CAFPI about partnerships and requests."><InquiryForm /></Page>;
+  return <Page back icon="message" title="Submit Inquiry" subtitle="Ask the Business Center or CAFPI about partnerships and requests."><MsmeSupportNote className="max-w-xl" /><InquiryForm /></Page>;
 }
 
 // Request a quote for a large quantity of one product
@@ -105,6 +117,7 @@ export function BulkOrderRequest() {
   };
   return (
     <Page back icon="truck" title="Request Bulk Order" subtitle="Ask for a quote for large quantities (20 packs or more). Staff will review and reply." action={<CatalogButton />}>
+      <MsmeSupportNote className="max-w-xl" />
       <form onSubmit={submit} className="card max-w-xl space-y-3">
         <input className="input" placeholder="Business / farm name" aria-label="Business or farm name" required maxLength={100} value={f.msmeName} onChange={(e) => setF({ ...f, msmeName: e.target.value })} />
         <select className="input" required value={f.productId} onChange={(e) => setF({ ...f, productId: e.target.value })} aria-label="Product">

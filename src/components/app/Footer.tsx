@@ -5,6 +5,7 @@ import { useHome } from "@/lib/auth";
 import type { ReactNode } from "react";
 import BrandLogo from "./BrandLogo";
 import Icon from "./Icon";
+import OfficialLinks from "./OfficialLinks";
 
 // minimal=true is used inside dashboards (logged in): no repeated public links.
 export default function Footer({ minimal = false }: { minimal?: boolean }) {
@@ -16,7 +17,7 @@ export default function Footer({ minimal = false }: { minimal?: boolean }) {
   const L = ({ to, children }: { to: string; children: ReactNode }) => <Link className="block hover:text-gold" to={to as "/"}>{children}</Link>;
   return (
     <footer className="bg-forest text-on-brand">
-      <div className="mx-auto grid max-w-7xl gap-6 px-4 py-8 text-sm sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mx-auto grid max-w-7xl gap-6 px-4 py-8 text-sm sm:grid-cols-2 lg:grid-cols-5">
         <div>
           <Link to={home as "/"} className="flex items-center gap-2"><BrandLogo /><p className="text-base font-semibold leading-tight text-gold">ADSSU CAFPI<span className="block text-xs font-normal text-on-brand/70">Business Center</span></p></Link>
           <p className="mt-1 text-xs text-on-brand/80">Business Center product showcase and ordering system for products of the Center for Agri-Food Processing and Innovation.</p>
@@ -31,6 +32,7 @@ export default function Footer({ minimal = false }: { minimal?: boolean }) {
           {s?.email && <p className="flex items-center gap-2"><Icon name="mail" size={14} />{s.email}</p>}
           {s?.hours && <p className="flex items-center gap-2"><Icon name="clock" size={14} />{s.hours}</p>}
         </div>
+        <div className="space-y-1 text-xs text-on-brand/80"><p className="text-sm font-medium text-on-brand">Official pages and locations</p><OfficialLinks /></div>
       </div>
       <p className="border-t border-on-brand/10 px-4 py-3 text-center text-[11px] text-on-brand/60">© {year} Agusan del Sur State University. Student prototype; some records are demo data.</p>
     </footer>

@@ -27,7 +27,11 @@ export interface Inquiry {
 }
 export interface Notification { id: number; type: string; title: string; message: string; link: string | null; read: boolean; createdAt: string }
 export interface Announcement { id: number; title: string; body: string; isDemo: boolean; createdAt: string }
-export interface SiteSettings { address: string; phone: string; email: string; hours: string; about: string }
+export interface SiteSettings {
+  address: string; phone: string; email: string; hours: string; about: string;
+  // CAFPI program figures shown on the Impact page (whole numbers, kept as text for the form)
+  impact_farmers: string; impact_msme: string; impact_raw_kg: string; impact_innovations: string;
+}
 export interface Idea { id: number; title: string; description: string; status: string; authorName: string; votes: number; createdAt: string }
 export interface Review { id: number; productId: number; userId: string; rating: number; comment: string; reviewerName: string; createdAt: string }
 export interface Profile { id: string; name: string; email: string; phone: string; address: string; role: Role }

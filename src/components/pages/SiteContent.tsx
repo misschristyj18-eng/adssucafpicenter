@@ -5,11 +5,16 @@ import { addAnnouncement, deleteAnnouncement, errMsg, getSite, saveSite } from "
 import type { SiteSettings } from "@/lib/types";
 import { Page, Msg, Table, Empty, DemoTag } from "@/components/app/ui";
 
+const IMPACT_FIELDS = [
+  ["impact_farmers", "Local Farmers & Fisherfolk Supported"], ["impact_msme", "Active MSME Partners"],
+  ["impact_raw_kg", "Raw Materials Sourced Locally (kg)"], ["impact_innovations", "Food Innovations Developed"],
+] as const;
+
 // Staff manage the homepage: contact details, about text, and announcements
 export default function SiteContent() {
   const qc = useQueryClient();
   const { data, refetch } = useQuery({ queryKey: ["site"], queryFn: getSite });
-  const [f, setF] = useState<SiteSettings>({ address: "", phone: "", email: "", hours: "", about: "" });
+  const [f, setF] = useState<SiteSettings>({ address: "", phone: "", email: "", hours: "", about: "", impact_farmers: "", impact_msme: "", impact_raw_kg: "", impact_innovations: "" });
   const [ann, setAnn] = useState({ title: "", body: "" });
   const [m1, setM1] = useState({ text: "", error: false });
   const [m2, setM2] = useState({ text: "", error: false });
@@ -30,6 +35,14 @@ export default function SiteContent() {
           <input className="input" type="email" placeholder="Email address" aria-label="Email address" maxLength={200} value={f.email} onChange={set("email")} />
           <input className="input" placeholder="Opening hours" aria-label="Opening hours" maxLength={200} value={f.hours} onChange={set("hours")} />
           <textarea className="input" rows={4} placeholder="About the Business Center" aria-label="About the Business Center" maxLength={1000} value={f.about} onChange={set("about")} />
+          <h3 className="pt-2 text-sm font-semibold text-forest">Impact figures (public Impact page)</h3>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {IMPACT_FIELDS.map(([k, label]) => (
+              <label key={k} className="block text-xs text-muted-foreground">{label}
+                <input className="input mt-1" type="number" min="0" max="999999999" step="1" inputMode="numeric" value={f[k]} onChange={set(k)} />
+              </label>
+            ))}
+          </div>
           <Msg {...m1} /><button className="btn-gold w-full">Save</button>
         </form>
         <form onSubmit={post} className="card space-y-3">

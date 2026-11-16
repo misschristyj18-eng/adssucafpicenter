@@ -12,7 +12,7 @@ export default function AuthShell({ title, subtitle, children }: { title: string
       <div className="absolute inset-0 bg-gradient-to-b from-forest/75 to-forest/95" />
       <div className="relative w-full max-w-md rounded-2xl bg-card p-6 shadow-2xl md:p-8">
         <div className="mb-5 flex flex-col items-center text-center">
-          <BrandLogo size="xl" className="shadow-md ring-2 ring-gold/60" />
+          <BrandLogo size="auth" className="shadow-md ring-2 ring-gold/60" />
           <h1 className="mt-4 text-2xl font-semibold text-foreground">{title}</h1>
           {subtitle && <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>}
         </div>

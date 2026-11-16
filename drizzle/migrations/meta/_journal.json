@@ -50,6 +50,13 @@
       "when": 1794631898113,
       "tag": "0006_vouchers_spoilage_wishlist_low_stock",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1794788972281,
+      "tag": "0007_cafpi_branding_impact_products",
+      "breakpoints": true
     }
   ]
 }

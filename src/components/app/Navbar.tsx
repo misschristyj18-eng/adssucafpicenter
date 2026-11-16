@@ -6,7 +6,7 @@ import BrandLogo from "./BrandLogo";
 import Icon from "./Icon";
 import NotificationBell from "./NotificationBell";
 
-export const CATEGORIES = ["Fish Crackers", "Fish Chips", "Plant-Based Chips", "Dried Fish"];
+export const CATEGORIES = ["Fish Crackers", "Fish Chips", "Plant-Based Chips", "Dried Fish", "Preserves", "Beverages"];
 
 type NavItem = { to: string; label: string; icon: string; end?: boolean; cats?: boolean; hash?: string };
 // Public menu (visitors): only these six links

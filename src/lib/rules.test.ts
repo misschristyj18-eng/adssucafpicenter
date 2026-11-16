@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canAccess, canLogSpoiled, demandForecast, discountFor, isLow, lineTotal, preorderMeter, reorderItems, spoiledThisMonth, trackStep } from "./rules";
+import { canAccess, canLogSpoiled, demandForecast, discountFor, impactFigures, isLow, lineTotal, preorderMeter, reorderItems, spoiledThisMonth, trackStep } from "./rules";
 import type { Order, Product } from "./types";
 
 const prod = (id: number, over: Partial<Product> = {}) => ({ id, name: `P${id}`, status: "MARKET_READY", stock: 10, ...over }) as Product;
@@ -82,5 +82,16 @@ describe("spoilage", () => {
 describe("order tracking", () => {
   it("goes Pending, Processing, Ready for Pickup", () => {
     expect([trackStep("PENDING"), trackStep("PROCESSING"), trackStep("READY")]).toEqual([0, 1, 2]);
+  });
+});
+
+describe("impactFigures", () => {
+  it("formats the CAFPI figures for the Impact page", () => {
+    const f = impactFigures({ impact_farmers: "150", impact_msme: "12", impact_raw_kg: "5000", impact_innovations: "7" });
+    expect(f.map((x) => x.value)).toEqual(["150", "12", "5,000 kg", "7"]);
+    expect(f[3]!.hint).toBe("7 priority commodities");
+  });
+  it("shows a dash instead of inventing a number when a figure is missing", () => {
+    expect(impactFigures({ impact_farmers: "", impact_msme: "abc" }).map((x) => x.value)).toEqual(["-", "-", "-", "-"]);
   });
 });
