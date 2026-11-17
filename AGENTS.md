@@ -39,3 +39,4 @@ use the editor.
 - Each order line stores its own promo `discount_amount`; totals everywhere use `lineTotal` from `src/lib/rules.ts`; why: prices are read from the current product, so the saved discount keeps paid totals consistent.
 - Low-stock alerts fire from a database trigger on product stock changes; why: every path that lowers stock (orders, spoilage, manual edits) alerts without each RPC remembering to.
 - Dates in the UI go through `fmtDate`/`fmtDateTime` (date-fns) in `src/lib/format.ts`; why: one consistent date style.
+- Official CAFPI wording reused on several pages (impact subtext, MSME support text) lives in `src/lib/cafpi.ts`; why: one source so pages never drift.

@@ -32,3 +32,11 @@
 - [x] Checkout: Promo Code input applies discount
 - [x] Wishlist: heart on Shop + Product details; My Wishlist page with Move to Cart
 - [x] Polish: tables scroll on phones, image fallback, cart saved on refresh, loading spinners, empty states, date-fns dates, logout, GCash flow ends on success page
+
+## CAFPI branding & real operations (Nov 15 2026)
+- [x] Official CAFPI logo: navbar, menus, splash, login/register, footer, receipt, browser icon
+- [x] Official Facebook + map links (new tab) in footer and home Contact section
+- [x] Impact page: farmers & fisherfolk, MSME partners, raw materials (kg), food innovations + subtext (staff-editable)
+- [x] MSME support text on public home and MSME screens
+- [x] New products: Kaong Jam (Preserves, Pilot), Calamansi Concentrate (Beverages, Market-Ready)
+- [x] Sample staff titles: CAFPI Director, Manufacturing & Production Staff, Research Assistant (emails unchanged)
