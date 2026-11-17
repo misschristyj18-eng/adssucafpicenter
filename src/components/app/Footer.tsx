@@ -19,7 +19,7 @@ export default function Footer({ minimal = false }: { minimal?: boolean }) {
     <footer className="bg-forest text-on-brand">
       <div className="mx-auto grid max-w-7xl gap-6 px-4 py-8 text-sm sm:grid-cols-2 lg:grid-cols-5">
         <div>
-          <Link to={home as "/"} className="flex items-center gap-2"><BrandLogo /><p className="text-base font-semibold leading-tight text-gold">ADSSU CAFPI<span className="block text-xs font-normal text-on-brand/70">Business Center</span></p></Link>
+          <Link to={home as "/"} className="flex items-center gap-3"><BrandLogo size="footer" /><p className="text-base font-semibold leading-tight text-gold">ADSSU CAFPI<span className="block text-xs font-normal text-on-brand/70">Business Center</span></p></Link>
           <p className="mt-1 text-xs text-on-brand/80">Business Center product showcase and ordering system for products of the Center for Agri-Food Processing and Innovation.</p>
         </div>
         <div className="space-y-1 text-xs text-on-brand/80"><p className="text-sm font-medium text-on-brand">Shop</p><L to="/shop">All products</L><L to="/journey">Product journeys</L><L to="/trace">Trace a batch</L></div>

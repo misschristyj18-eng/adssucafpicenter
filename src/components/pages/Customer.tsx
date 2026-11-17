@@ -239,7 +239,7 @@ export function Receipt({ code }: { code: string }) {
       </div>
       <section className="card mx-auto max-w-lg space-y-4 print:border-0 print:shadow-none">
         <header className="flex items-center gap-3 border-b border-border pb-3">
-          <BrandLogo size="sm" />
+          <BrandLogo size="receipt" />
           <div className="min-w-0"><p className="font-bold text-forest">ADSSU CAFPI Business Center</p><p className="text-xs text-muted-foreground">Agusan del Sur State University · Official order receipt</p></div>
         </header>
         <dl className="grid grid-cols-2 gap-2 text-sm">
