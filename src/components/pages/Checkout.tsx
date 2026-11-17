@@ -162,7 +162,7 @@ export function OrderSuccess({ code }: { code: string }) {
         {discount > 0 && <p className="flex justify-between text-sm text-success"><span>Promo {first.voucherCode}</span><span>-{peso(discount)}</span></p>}
         <p className="flex justify-between font-semibold"><span>Total</span><span className="text-forest">{peso(total)}</span></p>
         <p className={cn("rounded-lg px-3 py-2 text-xs font-medium", first.paymentStatus === "Paid" ? "bg-success-soft text-success" : "bg-warning-soft text-warning")}>
-          {first.paymentStatus === "Paid" ? "Paid with GCash (mock). Just show your code at pickup." : "Cash on Pickup: please pay when you claim your order."}
+          {first.paymentStatus === "Paid" ? "Paid. Just show your code at pickup." : first.paymentMethod === "GCash" ? "GCash (mock): staff will confirm your payment when you claim your order." : "Cash on Pickup: please pay when you claim your order."}
         </p>
         <Link className="btn-gold w-full" to="/customer/orders">Track my orders</Link>
         <Link className="btn-ghost w-full" to="/shop">Continue shopping</Link>

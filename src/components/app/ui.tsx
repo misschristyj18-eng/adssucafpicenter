@@ -140,7 +140,7 @@ export function Tabs<T extends string>({ value, onChange, options }: { value: T;
 
 // Payment method + status, e.g. "GCash · Paid"
 export const PayTag = ({ method, status }: { method: string; status: string }) => (
-  <span className={cn("inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium", status === "Paid" ? "bg-success-soft text-success" : "bg-warning-soft text-warning")}>{method === "GCash" ? "GCash" : "Cash on Pickup"} · {status}</span>
+  <span className={cn("inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium", status === "Paid" ? "bg-success-soft text-success" : "bg-warning-soft text-warning")}>{method === "GCash" ? "GCash" : "Cash on Pickup"} · {status === "Paid" ? "Paid" : method === "GCash" ? "To confirm" : "Pending"}</span>
 );
 
 // Friendly notice strip shown at the top of a page

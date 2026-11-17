@@ -82,9 +82,15 @@ export async function catalogPdf(products: Product[]) {
   save(doc.output("blob"), "cafpi-product-catalog.pdf");
 }
 
-// CSV text: values with commas, quotes or line breaks are quoted
-export const toCsv = (rows: (string | number)[][]) =>
-  rows.map((r) => r.map((v) => { const t = String(v ?? ""); return /[",\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; }).join(",")).join("\r\n");
+// CSV text: values with commas, quotes or line breaks are quoted.
+// Text starting with = + - @ (or tab/CR) gets a leading ' so spreadsheets never run it as a formula.
+const csvCell = (v: string | number) => {
+  if (typeof v === "number") return String(v);
+  let t = String(v ?? "");
+  if (/^[=+\-@\t\r]/.test(t)) t = "'" + t;
+  return /[",\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
+};
+export const toCsv = (rows: (string | number)[][]) => rows.map((r) => r.map(csvCell).join(",")).join("\r\n");
 
 // Production report: every batch with its state, then current stock per product
 export function productionCsv(batches: Batch[], products: Product[], warnDays: number, now = Date.now()) {

@@ -62,7 +62,7 @@ export default function OrderDetailModal({ orders, mode = "customer", onClose, o
         <p className="flex justify-between text-base font-semibold"><span>Total</span><span className="text-forest">{peso(total)}</span></p>
         <Msg {...msg} />
         {mode === "customer" && orders.every((o) => o.status === "PENDING") && <button className="btn-ghost w-full text-destructive!" onClick={cancel}>Cancel order</button>}
-        {mode === "customer" && !orders.every((o) => o.status === "COMPLETED") && <p className="text-xs text-muted-foreground">Show your pickup code <b>{first.code}</b> at the Business Center to {first.paymentStatus === "Paid" ? "claim" : "pay and claim"} your order.</p>}
+        {mode === "customer" && !orders.every((o) => o.status === "COMPLETED") && <p className="text-xs text-muted-foreground">Show your pickup code <b>{first.code}</b> at the Business Center to {first.paymentStatus === "Paid" || first.paymentMethod === "GCash" ? "claim" : "pay and claim"} your order.</p>}
       </div>
     </Modal>
   );
