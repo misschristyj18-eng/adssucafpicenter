@@ -15,7 +15,7 @@ const MSGS = L("/messages", "Messages", "message", false, { badge: true }); // i
 
 // MY WORKSPACE: what each role manages. Staff and Production do not overlap.
 export const WORKSPACE: Record<Role, Item[]> = {
-  CUSTOMER: [L("/customer", "Dashboard", "dashboard", true), L("/customer/orders", "My Orders", "clipboard"), L("/customer/history", "Order History", "receipt"), L("/customer/checkout", "Cart / Checkout", "cart"), L("/customer/wishlist", "My Wishlist", "heart"), L("/customer/preorder", "Pre-Order", "clock"), L("/customer/alerts", "Expiry Alerts", "alert")],
+  CUSTOMER: [L("/shop", "Shop", "shop", false, { cats: true }), L("/customer", "Dashboard", "dashboard", true), L("/customer/orders", "My Orders", "clipboard"), L("/customer/history", "Order History", "receipt"), L("/customer/checkout", "Cart / Checkout", "cart"), L("/customer/wishlist", "My Wishlist", "heart"), L("/customer/preorder", "Pre-Order", "clock"), L("/customer/alerts", "Expiry Alerts", "alert")],
   MSME: [L("/msme", "My Inquiries", "mail", true), L("/msme/inquiry", "Submit Inquiry", "edit"), L("/msme/bulk", "Request Bulk Order", "truck"), MSGS],
   STAFF: [L("/staff", "Dashboard", "dashboard", true), L("/staff/products", "Manage Products", "box"), L("/staff/orders", "Orders", "cart"), L("/staff/pickup", "Verify Pickup", "check"), L("/staff/inquiries", "Inquiry Desk", "mail"), MSGS, L("/staff/vouchers", "Manage Vouchers", "tag"), L("/staff/reports", "Sales Report", "chart"), L("/staff/content", "Site Content", "report")],
   PROD_STAFF: [L("/prod", "Dashboard", "dashboard", true), L("/prod/planner", "Pre-Order Planner", "clipboard"), L("/prod/qr", "Batches & QR", "qr"), L("/prod/inventory", "Inventory / Stock", "stock"), L("/prod/alerts", "Expiry Alerts", "alert"), MSGS],
@@ -24,8 +24,9 @@ export const WORKSPACE: Record<Role, Item[]> = {
     S("Production"), L("/prod/planner", "Pre-Order Planner", "clipboard"), L("/prod/qr", "Batches & QR", "qr"), L("/prod/inventory", "Inventory / Stock", "stock")],
 };
 // EXPLORE: public features, available to everyone who is logged in
+// Customers already have Shop at the top of My Workspace, so it is not repeated under Explore.
 const explore = (role: Role): Item[] => [
-  L("/shop", role === "MSME" ? "Browse Products" : "Shop", "shop", false, { cats: role === "CUSTOMER" || role === "MSME" }),
+  ...(role === "CUSTOMER" ? [] : [L("/shop", role === "MSME" ? "Browse Products" : "Shop", "shop", false, { cats: role === "MSME" })]),
   L("/trace", "Trace a Batch", "qr"), L("/journey", "Product Journey", "journey"), L("/impact", "Impact", "globe"), L("/ideas", "Idea Wall", "bulb"),
 ];
 const ACCOUNT = [L("/notifications", "Notifications", "bell"), L("/profile", "My Profile", "user")];

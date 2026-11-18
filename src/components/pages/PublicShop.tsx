@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useCart } from "@/lib/cart";
-import { homePath, useAuth } from "@/lib/auth";
+import { dashPath, useAuth } from "@/lib/auth";
 import { useProducts } from "@/lib/hooks";
 import { useWishlist } from "@/lib/wishlist";
 import type { Product } from "@/lib/types";
@@ -90,9 +90,22 @@ export default function PublicShop() {
 
   return (
     <div className="space-y-4">
+      {mode === "customer" && (
+        <div className="card flex flex-wrap items-center gap-3 border-l-4 border-l-gold">
+          <Icon name="user" circle size={40} />
+          <div className="min-w-0 flex-1">
+            <p className="font-semibold text-forest">Welcome back, {user!.name.split(" ")[0]}!</p>
+            <p className="text-sm text-muted-foreground">What would you like to order today?</p>
+          </div>
+          <Link to="/customer/checkout" className="btn-green relative px-3 py-1.5 text-xs" aria-label="Open cart">
+            <Icon name="cart" size={14} />Cart
+            {count > 0 && <span className="absolute -right-1.5 -top-1.5 min-w-5 rounded-full bg-gold px-1 text-center text-[11px] font-bold leading-5 text-forest-dark">{count}</span>}
+          </Link>
+        </div>
+      )}
       <div className="flex flex-wrap items-center gap-2">
         <BackButton className="-ml-3" />
-        {user && <Link to={homePath(user.role) as "/"} className="btn-green px-3 py-1.5 text-xs"><Icon name="dashboard" size={14} />Dashboard</Link>}
+        {user && <Link to={dashPath(user.role) as "/"} className="btn-green px-3 py-1.5 text-xs"><Icon name="dashboard" size={14} />Dashboard</Link>}
       </div>
       <div className="flex gap-4">
         <div className="min-w-0 flex-1 space-y-4">

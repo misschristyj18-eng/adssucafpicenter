@@ -90,10 +90,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return <Ctx.Provider value={{ user, loading, login, register, logout, refresh }}>{children}</Ctx.Provider>;
 }
 
+// Landing page after login and for logo/"home" links. Customers land on the Shop like a normal store; staff roles land on their dashboards.
 export const homePath = (role?: Role | null) =>
-  (({ CUSTOMER: "/customer", STAFF: "/staff", PROD_STAFF: "/prod", MSME: "/msme", ADMIN: "/admin" }) as Record<string, string>)[role || ""] || "/";
+  (({ CUSTOMER: "/shop", STAFF: "/staff", PROD_STAFF: "/prod", MSME: "/msme", ADMIN: "/admin" }) as Record<string, string>)[role || ""] || "/";
 
-// Where the logo and "home" links go: the user's own dashboard when logged in, the public page otherwise.
+// The role's own dashboard page (customers still reach theirs from the menu).
+export const dashPath = (role?: Role | null) => (role === "CUSTOMER" ? "/customer" : homePath(role));
 export const useHome = () => {
   const { user } = useAuth();
   return user ? homePath(user.role) : "/";

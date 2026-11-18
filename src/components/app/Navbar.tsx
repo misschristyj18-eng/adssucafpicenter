@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
-import { useAuth, useHome } from "@/lib/auth";
+import { dashPath, useAuth, useHome } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 import BrandLogo from "./BrandLogo";
 import Icon from "./Icon";
@@ -32,8 +32,11 @@ export default function Navbar({ onMenu }: { onMenu?: () => void }) {
   useEffect(() => setDrawer(false), [loc.pathname, loc.hash, loc.searchStr]);
 
   const home = useHome();
+  // Customers shop first: Shop is the prominent link, Dashboard stays one tap away.
   const links: NavItem[] = user
-    ? [{ to: home, label: "Dashboard", icon: "dashboard", end: true }, { to: "/shop", label: "Shop", icon: "shop", cats: true }, { to: "/trace", label: "Trace a Batch", icon: "qr" }]
+    ? user.role === "CUSTOMER"
+      ? [{ to: "/shop", label: "Shop", icon: "shop", cats: true }, { to: dashPath(user.role), label: "Dashboard", icon: "dashboard", end: true }, { to: "/trace", label: "Trace a Batch", icon: "qr" }]
+      : [{ to: home, label: "Dashboard", icon: "dashboard", end: true }, { to: "/shop", label: "Shop", icon: "shop", cats: true }, { to: "/trace", label: "Trace a Batch", icon: "qr" }]
     : PUBLIC_LINKS;
   const doLogout = async () => { await logout(); setDrawer(false); nav({ to: "/login", replace: true }); };
   const base = "flex items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-sm transition";
