@@ -78,3 +78,19 @@ export function impactFigures(s?: ImpactSettings | null) {
     { key: "innov", icon: "bulb", label: "Food Innovations Developed", value: innov === null ? "-" : thousands(innov), hint: innov === null ? "" : `${innov} priority ${innov === 1 ? "commodity" : "commodities"}` },
   ];
 }
+
+/* ---------- QR scan -> batch code (Trace a Batch) ---------- */
+// Our QR labels hold a URL like https://site/trace/CCM-DEMO-001, but older or hand-made labels may hold just the code.
+// Returns the batch code, or null when the scanned text is not a usable batch code.
+export function batchCodeFromScan(raw: string): string | null {
+  let text = raw.trim();
+  if (!text) return null;
+  if (/^https?:\/\//i.test(text)) {
+    try {
+      const parts = new URL(text).pathname.split("/").filter(Boolean);
+      text = decodeURIComponent(parts[parts.length - 1] ?? "");
+    } catch { return null; }
+  }
+  text = text.trim();
+  return /^[A-Za-z0-9][A-Za-z0-9_-]{0,39}$/.test(text) ? text : null;
+}

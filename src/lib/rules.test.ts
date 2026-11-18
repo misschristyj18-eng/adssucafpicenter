@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canAccess, canLogSpoiled, demandForecast, discountFor, impactFigures, isLow, lineTotal, preorderMeter, reorderItems, spoiledThisMonth, trackStep } from "./rules";
+import { batchCodeFromScan, canAccess, canLogSpoiled, demandForecast, discountFor, impactFigures, isLow, lineTotal, preorderMeter, reorderItems, spoiledThisMonth, trackStep } from "./rules";
 import type { Order, Product } from "./types";
 
 const prod = (id: number, over: Partial<Product> = {}) => ({ id, name: `P${id}`, status: "MARKET_READY", stock: 10, ...over }) as Product;
@@ -93,5 +93,22 @@ describe("impactFigures", () => {
   });
   it("shows a dash instead of inventing a number when a figure is missing", () => {
     expect(impactFigures({ impact_farmers: "", impact_msme: "abc" }).map((x) => x.value)).toEqual(["-", "-", "-", "-"]);
+  });
+});
+
+describe("batchCodeFromScan", () => {
+  it("takes the last part of a trace URL", () => {
+    expect(batchCodeFromScan("https://adssucafpicenter.lovable.app/trace/CCM-DEMO-001")).toBe("CCM-DEMO-001");
+  });
+  it("ignores a trailing slash and query string in the URL", () => {
+    expect(batchCodeFromScan("https://example.com/trace/KJ-002/?utm=label")).toBe("KJ-002");
+  });
+  it("uses plain text directly", () => {
+    expect(batchCodeFromScan("  CCM-DEMO-001 ")).toBe("CCM-DEMO-001");
+  });
+  it("rejects text that is not a batch code", () => {
+    expect(batchCodeFromScan("hello world")).toBeNull();
+    expect(batchCodeFromScan("")).toBeNull();
+    expect(batchCodeFromScan("https://example.com/")).toBeNull();
   });
 });

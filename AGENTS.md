@@ -40,3 +40,4 @@ use the editor.
 - Low-stock alerts fire from a database trigger on product stock changes; why: every path that lowers stock (orders, spoilage, manual edits) alerts without each RPC remembering to.
 - Dates in the UI go through `fmtDate`/`fmtDateTime` (date-fns) in `src/lib/format.ts`; why: one consistent date style.
 - Official CAFPI wording reused on several pages (impact subtext, MSME support text) lives in `src/lib/cafpi.ts`; why: one source so pages never drift.
+- Camera QR scanning (html5-qrcode) is loaded with dynamic import inside the scanner pop-up only; why: the library touches browser APIs and must stay out of server rendering.
