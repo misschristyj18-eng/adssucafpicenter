@@ -15,7 +15,7 @@ const MSGS = L("/messages", "Messages", "message", false, { badge: true }); // i
 
 // MY WORKSPACE: what each role manages. Staff and Production do not overlap.
 export const WORKSPACE: Record<Role, Item[]> = {
-  CUSTOMER: [L("/shop", "Shop", "shop", false, { cats: true }), L("/customer", "Dashboard", "dashboard", true), L("/customer/orders", "My Orders", "clipboard"), L("/customer/history", "Order History", "receipt"), L("/customer/checkout", "Cart / Checkout", "cart"), L("/customer/wishlist", "My Wishlist", "heart"), L("/customer/preorder", "Pre-Order", "clock"), L("/customer/alerts", "Expiry Alerts", "alert")],
+  CUSTOMER: [L("/customer", "Overview", "dashboard", true), L("/shop", "Shop", "shop", false, { cats: true }), L("/customer/checkout", "Cart / Checkout", "cart"), L("/customer/orders", "My Orders", "clipboard"), L("/customer/history", "Order History", "receipt"), L("/customer/preorder", "Pre-Order", "clock"), L("/customer/wishlist", "My Wishlist", "heart"), L("/customer/alerts", "Expiry Alerts", "alert"), L("/profile", "My Profile", "user"), L("/trace", "Trace a Batch", "qr")],
   MSME: [L("/msme", "My Inquiries", "mail", true), L("/msme/inquiry", "Submit Inquiry", "edit"), L("/msme/bulk", "Request Bulk Order", "truck"), MSGS],
   STAFF: [L("/staff", "Dashboard", "dashboard", true), L("/staff/products", "Manage Products", "box"), L("/staff/orders", "Orders", "cart"), L("/staff/pickup", "Verify Pickup", "check"), L("/staff/inquiries", "Inquiry Desk", "mail"), MSGS, L("/staff/vouchers", "Manage Vouchers", "tag"), L("/staff/reports", "Sales Report", "chart"), L("/staff/content", "Site Content", "report")],
   PROD_STAFF: [L("/prod", "Dashboard", "dashboard", true), L("/prod/planner", "Pre-Order Planner", "clipboard"), L("/prod/qr", "Batches & QR", "qr"), L("/prod/inventory", "Inventory / Stock", "stock"), L("/prod/alerts", "Expiry Alerts", "alert"), MSGS],
@@ -39,7 +39,12 @@ export default function Sidebar({ open, onClose }: { open: boolean; onClose: () 
   const chatRole = !!user && CHAT_ROLES.includes(user.role);
   const { data: unread = 0 } = useQuery({ queryKey: ["msg-unread", user?.id], queryFn: () => getUnreadMessages(user!.id), enabled: chatRole, refetchInterval: 15000 });
 
-  const items: Item[] = user ? [S("My Workspace"), ...(WORKSPACE[user.role] || []), S("Explore"), ...explore(user.role), S("Account"), ...ACCOUNT] : [];
+  // Customers get a flat menu: every function is a top-level link, no sections or dropdowns to open first.
+  const items: Item[] = user
+    ? user.role === "CUSTOMER"
+      ? [...WORKSPACE.CUSTOMER, S("Explore"), ...explore("CUSTOMER").filter((it) => it.to !== "/trace"), L("/notifications", "Notifications", "bell")]
+      : [S("My Workspace"), ...(WORKSPACE[user.role] || []), S("Explore"), ...explore(user.role), S("Account"), ...ACCOUNT]
+    : [];
   const base = "flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm transition-all duration-200";
   return (
     <>
