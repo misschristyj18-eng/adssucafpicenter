@@ -17,7 +17,7 @@ const MSGS = L("/messages", "Messages", "message", false, { badge: true }); // i
 
 // MY WORKSPACE: what each role manages. Staff and Production do not overlap.
 export const WORKSPACE: Record<Role, Item[]> = {
-  CUSTOMER: CUSTOMER_MENU.map((it) => L(it.to, it.label, it.icon, !!it.end, { cats: it.cats })),
+  CUSTOMER: CUSTOMER_MENU.map((it) => L(it.to, it.label, it.icon, !!it.end, { cats: !!it.cats })),
   MSME: [L("/msme", "My Inquiries", "mail", true), L("/msme/inquiry", "Submit Inquiry", "edit"), L("/msme/bulk", "Request Bulk Order", "truck"), MSGS],
   STAFF: [L("/staff", "Dashboard", "dashboard", true), L("/staff/products", "Manage Products", "box"), L("/staff/orders", "Orders", "cart"), L("/staff/pickup", "Verify Pickup", "check"), L("/staff/inquiries", "Inquiry Desk", "mail"), MSGS, L("/staff/vouchers", "Manage Vouchers", "tag"), L("/staff/reports", "Sales Report", "chart"), L("/staff/content", "Site Content", "report")],
   PROD_STAFF: [L("/prod", "Dashboard", "dashboard", true), L("/prod/planner", "Pre-Order Planner", "clipboard"), L("/prod/qr", "Batches & QR", "qr"), L("/prod/inventory", "Inventory / Stock", "stock"), L("/prod/alerts", "Expiry Alerts", "alert"), MSGS],
