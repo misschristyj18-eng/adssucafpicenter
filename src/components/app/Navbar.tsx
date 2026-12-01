@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { dashPath, useAuth, useHome } from "@/lib/auth";
+import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import BrandLogo from "./BrandLogo";
 import Icon from "./Icon";
@@ -16,6 +17,19 @@ const PUBLIC_LINKS: NavItem[] = [
   { to: "/", hash: "about", label: "About", icon: "info" },
   { to: "/", hash: "announcements", label: "Announcements", icon: "bell" },
   { to: "/impact", label: "Impact", icon: "globe" },
+  { to: "/trace", label: "Trace a Batch", icon: "qr" },
+];
+// Flat customer menu (phone drawer + app sidebar): every function is one tap away, in this order.
+export const CUSTOMER_MENU: NavItem[] = [
+  { to: "/customer", label: "Overview", icon: "dashboard", end: true },
+  { to: "/shop", label: "Shop", icon: "shop", cats: true },
+  { to: "/customer/checkout", label: "Cart / Checkout", icon: "cart" },
+  { to: "/customer/orders", label: "My Orders", icon: "clipboard" },
+  { to: "/customer/history", label: "Order History", icon: "receipt" },
+  { to: "/customer/preorder", label: "Pre-Order", icon: "clock" },
+  { to: "/customer/wishlist", label: "My Wishlist", icon: "heart" },
+  { to: "/customer/alerts", label: "Expiry Alerts", icon: "alert" },
+  { to: "/profile", label: "My Profile", icon: "user" },
   { to: "/trace", label: "Trace a Batch", icon: "qr" },
 ];
 const activeCls = "bg-gold font-medium text-forest-dark";
@@ -35,9 +49,11 @@ export default function Navbar({ onMenu }: { onMenu?: () => void }) {
   // Customers shop first: Shop is the prominent link, Dashboard stays one tap away.
   const links: NavItem[] = user
     ? user.role === "CUSTOMER"
-      ? [{ to: "/shop", label: "Shop", icon: "shop", cats: true }, { to: dashPath(user.role), label: "Dashboard", icon: "dashboard", end: true }, { to: "/trace", label: "Trace a Batch", icon: "qr" }]
+      ? [{ to: "/shop", label: "Shop", icon: "shop", cats: true }, { to: dashPath(user.role), label: "Overview", icon: "dashboard", end: true }, { to: "/customer/checkout", label: "Cart", icon: "cart" }, { to: "/trace", label: "Trace a Batch", icon: "qr" }]
       : [{ to: home, label: "Dashboard", icon: "dashboard", end: true }, { to: "/shop", label: "Shop", icon: "shop", cats: true }, { to: "/trace", label: "Trace a Batch", icon: "qr" }]
     : PUBLIC_LINKS;
+  const drawerLinks = user?.role === "CUSTOMER" ? CUSTOMER_MENU : links;
+  const [catsOpen, setCatsOpen] = useState(false);
   const doLogout = async () => { await logout(); setDrawer(false); nav({ to: "/login", replace: true }); };
   const base = "flex items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-sm transition";
 
@@ -93,10 +109,13 @@ export default function Navbar({ onMenu }: { onMenu?: () => void }) {
               <button onClick={() => setDrawer(false)} aria-label="Close menu"><Icon name="close" size={22} /></button>
             </div>
             <nav className="space-y-1 p-3">
-              {links.map((l) => (
+              {drawerLinks.map((l) => (
                 <div key={l.label}>
-                  <NavL l={l} className="flex items-center gap-4 rounded-lg px-4 py-2.5 text-sm" onClick={() => setDrawer(false)} />
-                  {l.cats && (
+                  <div className="flex items-center gap-1">
+                    <div className="flex-1"><NavL l={l} className="flex items-center gap-4 rounded-lg px-4 py-2.5 text-sm" onClick={() => setDrawer(false)} /></div>
+                    {l.cats && <button onClick={() => setCatsOpen((v) => !v)} aria-expanded={catsOpen} aria-label="Show shop categories" className="rounded-lg p-2 hover:bg-on-brand/10"><ChevronDown size={18} className={cn("transition-transform", catsOpen && "rotate-180")} /></button>}
+                  </div>
+                  {l.cats && catsOpen && (
                     <div className="ml-9 mt-1 space-y-0.5 border-l border-on-brand/20 pl-3">
                       {CATEGORIES.map((c) => <Link key={c} to="/shop" search={{ category: c }} onClick={() => setDrawer(false)} className="block rounded-md px-2 py-1.5 text-sm text-on-brand/80 hover:bg-on-brand/10 hover:text-on-brand">{c}</Link>)}
                     </div>

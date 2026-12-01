@@ -6,7 +6,9 @@ import type { Role } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import BrandLogo from "./BrandLogo";
 import Icon from "./Icon";
-import { CATEGORIES } from "./Navbar";
+import { CATEGORIES, CUSTOMER_MENU } from "./Navbar";
+import { useState } from "react";
+import { ChevronDown } from "lucide-react";
 
 type Item = { section?: string; to?: string; label?: string; icon?: string; end?: boolean; badge?: boolean; cats?: boolean };
 const S = (section: string): Item => ({ section });
@@ -15,7 +17,7 @@ const MSGS = L("/messages", "Messages", "message", false, { badge: true }); // i
 
 // MY WORKSPACE: what each role manages. Staff and Production do not overlap.
 export const WORKSPACE: Record<Role, Item[]> = {
-  CUSTOMER: [L("/customer", "Overview", "dashboard", true), L("/shop", "Shop", "shop", false, { cats: true }), L("/customer/checkout", "Cart / Checkout", "cart"), L("/customer/orders", "My Orders", "clipboard"), L("/customer/history", "Order History", "receipt"), L("/customer/preorder", "Pre-Order", "clock"), L("/customer/wishlist", "My Wishlist", "heart"), L("/customer/alerts", "Expiry Alerts", "alert"), L("/profile", "My Profile", "user"), L("/trace", "Trace a Batch", "qr")],
+  CUSTOMER: CUSTOMER_MENU.map((it) => L(it.to, it.label, it.icon, !!it.end, { cats: it.cats })),
   MSME: [L("/msme", "My Inquiries", "mail", true), L("/msme/inquiry", "Submit Inquiry", "edit"), L("/msme/bulk", "Request Bulk Order", "truck"), MSGS],
   STAFF: [L("/staff", "Dashboard", "dashboard", true), L("/staff/products", "Manage Products", "box"), L("/staff/orders", "Orders", "cart"), L("/staff/pickup", "Verify Pickup", "check"), L("/staff/inquiries", "Inquiry Desk", "mail"), MSGS, L("/staff/vouchers", "Manage Vouchers", "tag"), L("/staff/reports", "Sales Report", "chart"), L("/staff/content", "Site Content", "report")],
   PROD_STAFF: [L("/prod", "Dashboard", "dashboard", true), L("/prod/planner", "Pre-Order Planner", "clipboard"), L("/prod/qr", "Batches & QR", "qr"), L("/prod/inventory", "Inventory / Stock", "stock"), L("/prod/alerts", "Expiry Alerts", "alert"), MSGS],
@@ -45,6 +47,7 @@ export default function Sidebar({ open, onClose }: { open: boolean; onClose: () 
       ? [...WORKSPACE.CUSTOMER, S("Explore"), ...explore("CUSTOMER").filter((it) => it.to !== "/trace"), L("/notifications", "Notifications", "bell")]
       : [S("My Workspace"), ...(WORKSPACE[user.role] || []), S("Explore"), ...explore(user.role), S("Account"), ...ACCOUNT]
     : [];
+  const [catsOpen, setCatsOpen] = useState(false);
   const base = "flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm transition-all duration-200";
   return (
     <>
@@ -58,15 +61,16 @@ export default function Sidebar({ open, onClose }: { open: boolean; onClose: () 
           {items.map((it, i) => it.section ? (
             <p key={i} className="px-4 pb-1 pt-5 text-[11px] font-semibold uppercase tracking-wider text-on-brand/50">{it.section}</p>
           ) : (
-            <div key={it.to! + it.label}>
+            <div key={it.to! + it.label} className={it.cats ? "flex flex-wrap items-center" : undefined}>
               <Link to={it.to as "/"} onClick={onClose} activeOptions={{ exact: !!it.end, includeSearch: false }}
-                activeProps={{ className: "bg-gold font-medium text-forest-dark shadow-sm" }} inactiveProps={{ className: "text-on-brand/90 hover:translate-x-0.5 hover:bg-on-brand/10" }} className={base}>
+                activeProps={{ className: "bg-gold font-medium text-forest-dark shadow-sm" }} inactiveProps={{ className: "text-on-brand/90 hover:translate-x-0.5 hover:bg-on-brand/10" }} className={cn(base, it.cats && "flex-1")}>
                 <Icon name={it.icon!} size={18} />
                 <span className="flex-1">{it.label}</span>
                 {it.badge && unread > 0 && <span className="min-w-5 rounded-full bg-destructive px-1.5 text-center text-[11px] font-semibold leading-5 text-on-brand" aria-label={`${unread} unread messages`}>{unread > 9 ? "9+" : unread}</span>}
               </Link>
-              {it.cats && (
-                <div className="ml-9 mt-1 space-y-0.5 border-l border-on-brand/20 pl-3">
+              {it.cats && <button onClick={() => setCatsOpen((v) => !v)} aria-expanded={catsOpen} aria-label="Show shop categories" className="ml-1 rounded-lg p-2 text-on-brand/90 hover:bg-on-brand/10"><ChevronDown size={18} className={cn("transition-transform", catsOpen && "rotate-180")} /></button>}
+              {it.cats && catsOpen && (
+                <div className="basis-full ml-9 mt-1 space-y-0.5 border-l border-on-brand/20 pl-3">
                   {CATEGORIES.map((c) => <Link key={c} to="/shop" search={{ category: c }} onClick={onClose} className="block rounded-md px-2 py-1.5 text-sm text-on-brand/80 transition hover:bg-on-brand/10 hover:text-on-brand">{c}</Link>)}
                 </div>
               )}
